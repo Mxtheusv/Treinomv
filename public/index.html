@@ -620,6 +620,73 @@
   /* Sugestão de carga dentro do cartão do aluno: usa os tokens do app do aluno (tema escuro). */
   .sa-ex-card .ex-load-note { margin: 8px 0 0; font-size: 13px; color: var(--sa-text-muted); }
   .sa-ex-card .ex-load-note strong { color: var(--sa-text); }
+  .guia-erros { margin: 4px 0 10px; padding-left: 20px; }
+  .guia-erros li { margin: 3px 0; line-height: 1.4; }
+  .guia-pv { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(56,211,159,.45); background: rgba(56,211,159,.08); font-size: 13.5px; line-height: 1.45; color: var(--sa-text-muted); }
+  .guia-pv-t { font-weight: 800; color: var(--sa-text); margin-bottom: 6px; font-size: 14.5px; }
+  .guia-pv ul { margin: 0; padding-left: 18px; } .guia-pv li { margin: 3px 0; } .guia-pv b { color: var(--sa-text); }
+  .guia-pv-b { margin-top: 8px; border: 0; background: transparent; color: #38d39f; font: 700 13.5px/1.2 "Barlow", sans-serif; padding: 4px 0; cursor: pointer; }
+  .ch-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); display: flex; justify-content: center; align-items: stretch; }
+  .ch-box { width: min(560px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--sa-bg, #0b1020); color: var(--sa-text, #eef2ff); padding-top: env(safe-area-inset-top, 0); padding-bottom: env(safe-area-inset-bottom, 0); }
+  .ch-top { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); }
+  .ch-x { width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--sa-border-soft, rgba(140,165,225,.25)); background: transparent; color: inherit; font-size: 20px; cursor: pointer; }
+  .ch-tit b { display: block; font-size: 17px; } .ch-tit span { font-size: 12.5px; color: var(--sa-text-muted, #a3b0d0); }
+  .ch-lista { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; -webkit-overflow-scrolling: touch; }
+  .ch-vazio { margin: auto; text-align: center; color: var(--sa-text-muted, #a3b0d0); font-size: 14.5px; line-height: 1.5; max-width: 300px; }
+  .ch-dia { align-self: center; font-size: 11.5px; font-weight: 700; color: var(--sa-text-muted, #a3b0d0); background: rgba(140,165,225,.12); padding: 4px 10px; border-radius: 999px; margin: 6px 0; }
+  .ch-msg { max-width: 82%; padding: 9px 12px 6px; border-radius: 16px; font-size: 15px; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+  .ch-msg.outro { align-self: flex-start; background: var(--sa-panel, #152038); border: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); border-bottom-left-radius: 4px; }
+  .ch-msg.eu { align-self: flex-end; background: var(--sa-accent, #ffc220); color: #1a1300; border-bottom-right-radius: 4px; }
+  .ch-ref { font-size: 11.5px; font-weight: 700; opacity: .75; margin-bottom: 3px; }
+  .ch-h { font-size: 10.5px; opacity: .6; text-align: right; margin-top: 2px; }
+  .ch-form { border-top: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); padding: 10px 12px; }
+  .ch-ctx { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--sa-text-muted, #a3b0d0); margin-bottom: 8px; }
+  .ch-ctx b { color: var(--sa-text, #eef2ff); } .ch-ctx button { margin-left: auto; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 14px; }
+  .ch-linha { display: flex; gap: 8px; align-items: flex-end; }
+  .ch-linha textarea { flex: 1; resize: none; border-radius: 18px; border: 1px solid var(--sa-border-soft, rgba(140,165,225,.25)); background: rgba(0,0,0,.15); color: inherit; font: 16px/1.35 "Barlow", sans-serif; padding: 10px 14px; max-height: 120px; }
+  .ch-env { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--sa-accent, #ffc220); color: #1a1300; font-size: 18px; cursor: pointer; flex: none; }
+  .ch-env:disabled { opacity: .5; }
+  .ch-conv { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 12px; border-radius: 14px; border: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); background: transparent; color: inherit; cursor: pointer; font: inherit; }
+  .ch-conv.nl { border-color: var(--sa-accent, #ffc220); background: rgba(var(--sa-gold-rgb),.08); }
+  .ch-conv-m { flex: 1; min-width: 0; } .ch-conv-m b { display: block; font-size: 15px; }
+  .ch-conv-m span { display: block; font-size: 13px; color: var(--sa-text-muted, #a3b0d0); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ch-conv-r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 11.5px; color: var(--sa-text-muted, #a3b0d0); }
+  .ch-conv-r i { font-style: normal; font-weight: 800; background: var(--sa-accent, #ffc220); color: #1a1300; border-radius: 999px; min-width: 20px; padding: 2px 6px; text-align: center; }
+  .ch-nova { padding: 10px 14px; border-top: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); }
+  .ch-nova select { width: 100%; padding: 12px; border-radius: 12px; background: rgba(0,0,0,.15); color: inherit; border: 1px solid var(--sa-border-soft, rgba(140,165,225,.25)); font: 15px "Barlow", sans-serif; }
+  .ch-ex-btn { display: block; width: 100%; margin-top: 8px; padding: 8px; border: 0; background: transparent; color: var(--sa-text-muted); font: 600 13px/1.3 "Barlow", sans-serif; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .ch-tr-btn { position: relative; }
+  .ch-badge-tr { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font: 800 11px/18px "Barlow", sans-serif; text-align: center; }
+  .mn-card .sa-mood-label { margin-bottom: 10px; }
+  .mn-abas { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+  .mn-aba { border: 1px solid var(--sa-border-soft); background: transparent; color: var(--sa-text-muted); border-radius: 999px; padding: 7px 12px; font: 700 13px/1 "Barlow", sans-serif; cursor: pointer; }
+  .mn-aba.on { background: var(--sa-accent); border-color: var(--sa-accent); color: #1a1300; }
+  .mn-mes { font-size: 22px; margin-bottom: 10px; }
+  .mn-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .mn-tile { border: 1px solid var(--sa-border-soft); border-radius: 12px; padding: 10px 8px; text-align: center; background: rgba(0,0,0,.12); }
+  .mn-tile b { display: block; font-family: "Saira Condensed", sans-serif; font-size: 26px; line-height: 1; color: var(--sa-accent); }
+  .mn-tile span { display: block; margin-top: 4px; font-size: 11.5px; color: var(--sa-text-muted); }
+  .mn-tile i { display: block; margin-top: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; }
+  .mn-tile i.up { color: #34d399; } .mn-tile i.down { color: #f87171; }
+  .mn-evo { margin-top: 10px; font-size: 13.5px; color: var(--sa-text-muted); }
+  .mn-evo b { color: var(--sa-text); } .mn-evo span { color: #34d399; font-weight: 700; }
+  .mn-txt { margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: rgba(var(--sa-gold-rgb),.10); border-left: 3px solid var(--sa-accent); font-size: 14.5px; line-height: 1.5; color: var(--sa-text); }
+  .mn-esc { color: var(--sa-text-muted); }
+  .mn-ass { margin-top: 6px; text-align: right; font-size: 12.5px; font-weight: 700; color: var(--sa-text-muted); }
+  .mn-aviso { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left; padding: 14px 16px; border: 1px solid rgba(var(--sa-gold-rgb),.5); background: rgba(var(--sa-gold-rgb),.10); color: var(--sa-text); font: 500 14px/1.4 "Barlow", sans-serif; cursor: pointer; }
+  .mn-aviso > span:first-child { font-size: 26px; }
+  .sa-sug { margin: 10px 0 0; border: 1px solid var(--sa-border-soft); border-radius: 12px; background: rgba(var(--sa-gold-rgb),.08); }
+  .sa-sug-subir { border-color: rgba(52,211,153,.45); background: rgba(52,211,153,.10); }
+  .sa-sug-baixar { border-color: rgba(248,113,113,.4); background: rgba(248,113,113,.08); }
+  .sa-sug summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 10px 12px; cursor: pointer; font-size: 14px; color: var(--sa-text-muted); }
+  .sa-sug summary::-webkit-details-marker { display: none; }
+  .sa-sug summary strong { color: var(--sa-text); }
+  .sa-sug-t { flex: 1; }
+  .sa-sug-pq { font-size: 12px; font-weight: 700; color: var(--sa-accent); white-space: nowrap; }
+  .sa-sug[open] .sa-sug-pq { opacity: .6; }
+  .sa-sug-por { padding: 0 12px 12px 38px; font-size: 13.5px; line-height: 1.45; color: var(--sa-text-muted); }
+  .sa-sug-usar { margin: 8px 0 0; width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px dashed rgba(var(--sa-gold-rgb),.6); background: transparent; color: var(--sa-accent); font: 700 14px/1 "Barlow", sans-serif; cursor: pointer; }
+  .sa-sug-usar.ok { border-style: solid; background: rgba(var(--sa-gold-rgb),.14); }
   .ex-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .ex-tool-btn {
     border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; font: inherit;
@@ -3283,6 +3350,21 @@ function startApp() {
       texto: "Nos exercícios com técnica, o treino agora mostra o esquema direitinho. No drop set, cada série tem um campo para a carga de cada queda (ex.: 40 → 30 → 20 kg). Na pirâmide, cada série mostra as repetições (S1 · 12). Toque em 'Como fazer' para ver o passo a passo."
     },
     {
+      versao: 26,
+      titulo: "Novo: converse com o Matheus 💬",
+      texto: "No topo do app, ao lado do sininho, tem um balão: é a sua conversa com o Matheus. Mande dúvidas por ali e receba a resposta com aviso no celular. Em cada exercício também tem o botão \"Tirar dúvida deste exercício\", e o comentário que você deixa no fim do treino chega direto pra ele."
+    },
+    {
+      versao: 25,
+      titulo: "Novo: seu mês em números 📊",
+      texto: "No Histórico apareceu o card Seu mês em números: dias treinados, treinos, séries, quanto você levantou, recordes e a sua maior evolução de carga. Quando o mês fecha, chega também um recado sobre o seu mês."
+    },
+    {
+      versao: 24,
+      titulo: "Sugestão de carga mais esperta 📈",
+      texto: "Em cada exercício, o app diz a carga de hoje: subir, manter e tentar +1 repetição, ou baixar um pouco. Toque em \"por quê?\" para ver o motivo e em \"Usar\" para colocar a carga nas séries. Ela usa o que você marcou da última vez (quantas repetições ainda daria) e, se você marcar que está cansado, não manda subir."
+    },
+    {
       versao: 23,
       titulo: "Novo: timer de treino ⏱️",
       texto: "No topo do app, ao lado do sininho, tem um relógio: é o timer de treino. Intervalos (Tabata, HIIT), EMOM, AMRAP e cronômetro, com bipes nos últimos 3 segundos e a tela sempre acesa. Ajuste os tempos na engrenagem e toque em Iniciar."
@@ -4584,6 +4666,121 @@ function startApp() {
     return "";
   }
 
+  // ---------- Guia para quem faz o exercício pela primeira vez ----------
+  // Complementa o "Como fazer" (que continua vindo do Acervo): ajuste do aparelho, onde sentir e os erros
+  // mais comuns. Casa pelo nome sem acento, do mais específico para o mais geral. Sem padrão específico,
+  // cai no guia do grupo muscular (primeira palavra do nome).
+  var GUIA_PADRAO = [
+    [/panturrilha|gemeos|soleo/, { sinta: "Panturrilha.", erros: ["Movimento curto, sem descer o calcanhar", "Quicar embaixo", "Dobrar os joelhos para ajudar"] }],
+    [/^triceps supino/, { sinta: "Tríceps e peito.", erros: ["Cotovelos abrindo para os lados", "Descer rápido, sem controlar"] }],
+    [/entre as pernas|pull.?through/, { aj: "De costas para a polia baixa, corda passando entre as pernas.", sinta: "Glúteos e posterior de coxa.", erros: ["Puxar com os braços", "Agachar em vez de levar o quadril para trás"] }],
+    [/remada alta/, { sinta: "Ombros e trapézio.", erros: ["Subir os cotovelos acima da linha dos ombros", "Pegada muito fechada (força o ombro)"] }],
+    [/nordica/, { sinta: "Posterior de coxa.", erros: ["Dobrar o quadril", "Cair de uma vez, sem frear"] }],
+    // ---- peito ----
+    [/flexao de braco|flexoes|push.?up/, { sinta: "Peito, tríceps e abdômen firme.", erros: ["Quadril caindo (lombar afundando)", "Descer só a cabeça, sem o peito chegar perto do chão", "Cotovelos totalmente abertos"] }],
+    [/supino.*inclinad.*(maquina|articulad)|(maquina|articulad).*supino.*inclinad/, { aj: "Banco com as pegadas na altura do meio do peito, um pouco abaixo dos ombros.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Tirar as costas do encosto para empurrar", "Esticar os cotovelos com tranco no final", "Ombros subindo em direção às orelhas"] }],
+    [/supino.*(maquina|articulad)|(maquina|articulad).*supino|chest press/, { aj: "Banco com as pegadas na altura do meio do peito. Costas inteiras no encosto.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Tirar as costas do encosto para empurrar", "Esticar os cotovelos com tranco no final", "Voltar rápido, sem controlar a descida"] }],
+    [/supino.*(inclinad.*halter|halter.*inclinad)/, { aj: "Banco inclinado entre 30° e 45°. Sente com os halteres apoiados nas coxas e deite levando-os junto ao peito.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Banco inclinado demais (vira exercício de ombro)", "Bater um halter no outro no alto", "Descer pouco, sem alongar o peito"] }],
+    [/supino.*inclinad/, { aj: "Banco inclinado entre 30° e 45°, olhos embaixo da barra.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Barra descendo no pescoço em vez da parte alta do peito", "Tirar o quadril do banco", "Cotovelos totalmente abertos, a 90° do corpo"] }],
+    [/supino.*declinad/, { aj: "Pés presos no apoio e olhos embaixo da barra.", sinta: "Parte de baixo do peito.", erros: ["Barra descendo no pescoço", "Quicar a barra no peito", "Soltar os pés do apoio"] }],
+    [/supino.*halter|halter.*supino/, { aj: "Sente com os halteres nas coxas, deite levando-os junto ao peito e só então empurre para cima.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Bater um halter no outro no alto", "Cotovelos totalmente abertos, a 90° do corpo", "Descer pouco, sem alongar o peito"] }],
+    [/supino/, { aj: "Deite com os olhos embaixo da barra. Pés firmes no chão, escápulas juntas e apoiadas no banco. Pegada um pouco mais larga que os ombros.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Quicar a barra no peito", "Tirar o quadril do banco", "Cotovelos totalmente abertos, a 90° do corpo (força o ombro)"] }],
+    [/crucifixo invers|crucifixo invertid|voador invertid|reverse fly|posterior de ombro/, { aj: "Na máquina, peito no apoio e pegadas na altura dos ombros.", sinta: "Parte de trás dos ombros.", erros: ["Puxar com as costas, juntando as escápulas", "Dobrar e esticar o cotovelo"] }],
+    [/crucifixo|peck deck|voador|fly/, { aj: "Na máquina, banco com as pegadas na altura do peito. Cotovelos levemente dobrados o tempo todo.", sinta: "Peito, principalmente perto das axilas no alongamento.", erros: ["Dobrar e esticar o cotovelo (vira supino)", "Abrir demais e forçar o ombro", "Bater as pegadas na frente com tranco"] }],
+    // ---- costas ----
+    [/puxada.*(fechad|triangulo|neutr)/, { aj: "Coxas presas embaixo do apoio. Pegada triângulo ou fechada.", sinta: "Costas (dorsais), na lateral do tronco, e bíceps.", erros: ["Jogar o tronco para trás para puxar", "Puxar só com os braços, sem descer os ombros", "Soltar a barra rápido na volta"] }],
+    [/puxada|pulldown|pull.?down/, { aj: "Coxas presas embaixo do apoio. Pegada um pouco mais larga que os ombros.", sinta: "Costas (dorsais), na lateral do tronco.", erros: ["Puxar a barra atrás da nuca", "Jogar o tronco para trás para puxar", "Subir os ombros perto das orelhas"] }],
+    [/barra fixa|pull.?up|chin.?up/, { sinta: "Costas (dorsais) e bíceps.", erros: ["Balançar o corpo para subir", "Subir só até a metade", "Soltar de uma vez na descida"] }],
+    [/serrote|remada.*unilateral|remada.*(baixa )?com halter|remada.*halter/, { aj: "Joelho e mão do mesmo lado apoiados no banco, coluna reta, paralela ao chão.", sinta: "Costas, entre a escápula e a lateral do tronco.", erros: ["Girar o tronco para subir o halter", "Puxar com o braço, cotovelo longe do corpo", "Arredondar a coluna"] }],
+    [/remada.*(baixa|sentad|polia|cabo)|remada.*triangulo/, { aj: "Pés apoiados, joelhos levemente dobrados, coluna reta.", sinta: "Meio das costas e atrás dos ombros.", erros: ["Balançar o tronco para frente e para trás", "Arredondar a coluna na volta", "Puxar com o pescoço tenso e os ombros subindo"] }],
+    [/remada.*curvad|curvad.*remada|remada.*barra/, { aj: "Joelhos levemente dobrados, quadril para trás, tronco inclinado à frente com a coluna reta.", sinta: "Meio das costas e lombar firme.", erros: ["Arredondar a coluna", "Levantar o tronco a cada repetição", "Usar impulso das pernas"] }],
+    [/remada.*(maquina|articulad)|(maquina|articulad).*remada/, { aj: "Peito apoiado na almofada, pegadas na altura do peito.", sinta: "Meio das costas e atrás dos ombros.", erros: ["Tirar o peito do apoio", "Encurtar o movimento", "Subir os ombros"] }],
+    [/face pull/, { aj: "Polia na altura do rosto, corda.", sinta: "Parte de trás dos ombros e meio das costas.", erros: ["Puxar para o peito em vez do rosto", "Inclinar o tronco para trás", "Cotovelos baixos"] }],
+    [/pull.?over/, { sinta: "Dorsais e peito.", erros: ["Dobrar muito os cotovelos", "Arquear a lombar no alongamento"] }],
+    [/(^|[^-])hiperextensao|extensao lombar|banco romano/, { aj: "Apoio na altura do quadril, para o tronco dobrar livre.", sinta: "Lombar, glúteos e posterior de coxa.", erros: ["Subir além da linha do corpo, arqueando a lombar", "Fazer rápido, com tranco"] }],
+    // ---- ombro ----
+    [/desenvolvimento.*(maquina|articulad)|(maquina|articulad).*desenvolvimento/, { aj: "Banco com as pegadas na altura dos ombros.", sinta: "Ombros, com ajuda do tríceps.", erros: ["Arquear a lombar para empurrar", "Esticar os cotovelos com tranco"] }],
+    [/desenvolvimento|militar|arnold|press de ombro/, { aj: "Sentado com as costas apoiadas, ou em pé com abdômen e glúteos firmes.", sinta: "Ombros, com ajuda do tríceps.", erros: ["Arquear a lombar para empurrar", "Descer pouco (só até a testa)", "Bater os halteres no alto"] }],
+    [/elevacao.*lateral/, { sinta: "Lateral dos ombros.", erros: ["Subir acima da linha dos ombros", "Balançar o corpo para jogar o peso", "Subir os ombros perto das orelhas"] }],
+    [/elevacao.*frontal/, { sinta: "Frente dos ombros.", erros: ["Balançar o tronco", "Subir acima da linha dos olhos"] }],
+    [/encolhimento/, { sinta: "Trapézio (entre o pescoço e o ombro).", erros: ["Girar os ombros", "Dobrar os cotovelos para ajudar"] }],
+    // ---- braços ----
+    [/rosca.*scott/, { aj: "Banco com a axila encostada no topo do apoio, braços inteiros sobre a almofada.", sinta: "Bíceps.", erros: ["Tirar os cotovelos do apoio", "Esticar o cotovelo com tranco no final", "Descer pela metade"] }],
+    [/rosca.*martelo/, { sinta: "Bíceps e antebraço (lado do polegar).", erros: ["Balançar o corpo", "Cotovelos indo para frente"] }],
+    [/rosca.*concentrad/, { sinta: "Bíceps.", erros: ["Mexer o ombro junto", "Encurtar a descida"] }],
+    [/^biceps|rosca (direta|alternad)/, { sinta: "Bíceps (frente do braço).", erros: ["Balançar o tronco para subir o peso", "Cotovelos indo para frente", "Descer pela metade"] }],
+    [/frances/, { aj: "Cotovelos apontando para frente, perto da cabeça.", sinta: "Tríceps (atrás do braço), principalmente na parte de cima.", erros: ["Abrir os cotovelos para os lados", "Mexer o ombro junto", "Descer pouco"] }],
+    [/testa/, { sinta: "Tríceps.", erros: ["Cotovelos abrindo", "Levar o peso para trás da cabeça mexendo os ombros"] }],
+    [/mergulho|paralela|dips/, { sinta: "Tríceps, peito e frente dos ombros.", erros: ["Descer além do confortável para o ombro", "Ombros subindo perto das orelhas"] }],
+    [/triceps.*(corda|barra|polia|cabo|pulley)|pulley|triceps rosca/, { aj: "Polia alta, de frente para o aparelho, cotovelos colados ao corpo.", sinta: "Tríceps (atrás do braço).", erros: ["Cotovelos saindo do lado do corpo", "Inclinar o tronco e usar o peso do corpo", "Subir a barra além do peito, soltando a tensão"] }],
+    [/triceps/, { sinta: "Tríceps (atrás do braço).", erros: ["Cotovelos se mexendo", "Encurtar o movimento"] }],
+    // ---- pernas ----
+    [/leg press/, { aj: "Costas e quadril inteiros no encosto. Pés na plataforma na largura dos ombros. Destrave a trava de segurança só depois de posicionado.", sinta: "Coxas (frente) e glúteos.", erros: ["Travar os joelhos lá em cima", "Descer tanto que o quadril sai do banco", "Joelhos caindo para dentro"] }],
+    [/hack/, { aj: "Costas apoiadas, pés no meio da plataforma, na largura dos ombros.", sinta: "Coxas (frente) e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo da plataforma", "Travar os joelhos lá em cima"] }],
+    [/smith/, { aj: "Barra apoiada no trapézio, pés um pouco à frente da linha da barra.", sinta: "Coxas e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão", "Descer pouco"] }],
+    [/bulgaro/, { aj: "Pé de trás apoiado no banco, pé da frente longe o bastante para o joelho não passar muito da ponta do pé.", sinta: "Coxa e glúteo da perna da frente.", erros: ["Empurrar com a perna de trás", "Joelho da frente caindo para dentro", "Tronco muito inclinado à frente sem querer"] }],
+    [/afundo|avanco|passada|lunge/, { sinta: "Coxas e glúteos.", erros: ["Joelho da frente caindo para dentro", "Passo curto demais (joelho passa muito do pé)", "Tronco caindo para frente"] }],
+    [/terra|deadlift|levantamento terra/, { aj: "Barra sobre o meio do pé, canelas perto da barra, coluna reta antes de puxar.", sinta: "Glúteos, posterior de coxa, costas e coxas.", erros: ["Arredondar a coluna", "Puxar com tranco", "Barra longe do corpo"] }],
+    [/stiff|terra romeno|rdl/, { aj: "Pés na largura do quadril, joelhos levemente dobrados e parados.", sinta: "Posterior de coxa e glúteos (alongando).", erros: ["Arredondar a coluna", "Dobrar muito os joelhos (vira agachamento)", "Barra longe das pernas"] }],
+    [/agachamento|squat|goblet/, { aj: "Pés na largura dos ombros, pontas um pouco para fora. Se for com barra, ela fica apoiada no trapézio, não no pescoço.", sinta: "Coxas (frente) e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão", "Arredondar a lombar no fundo"] }],
+    [/extensora|extensao de joelho|coxa.*extensao/, { aj: "Joelho alinhado com o eixo da máquina (o ponto que gira). Rolo apoiado logo acima do tornozelo.", sinta: "Coxa (frente).", erros: ["Chutar o peso com tranco", "Tirar o quadril do banco", "Descer rápido, sem controlar"] }],
+    [/flexora|flexao de joelho|leg curl|posterior.*flexao/, { aj: "Joelho alinhado com o eixo da máquina. Rolo apoiado logo acima do calcanhar.", sinta: "Posterior de coxa (atrás da coxa).", erros: ["Tirar o quadril do banco para puxar", "Voltar rápido, sem controlar", "Encurtar o movimento"] }],
+    [/hip thrust|elevacao pelvica|elevacao de quadril|ponte/, { aj: "Parte de cima das costas apoiada no banco, pés na largura do quadril e canelas verticais no topo.", sinta: "Glúteos.", erros: ["Arquear a lombar em vez de subir com o quadril", "Pés longe demais (sente mais o posterior)", "Não segurar 1 segundo no topo"] }],
+    [/abdutora|abducao/, { aj: "Costas no encosto, almofadas do lado de fora dos joelhos.", sinta: "Glúteos, na lateral do quadril.", erros: ["Voltar rápido, deixando o peso bater", "Tirar o quadril do banco"] }],
+    [/adutora|aducao/, { aj: "Costas no encosto, almofadas do lado de dentro dos joelhos. Comece com pouca abertura.", sinta: "Parte de dentro das coxas.", erros: ["Abrir demais logo de início", "Voltar rápido, sem controlar"] }],
+    // ---- core ----
+    [/prancha lateral/, { sinta: "Abdômen (lateral) e glúteos.", erros: ["Quadril caindo", "Corpo girando para frente"] }],
+    [/prancha/, { sinta: "Abdômen inteiro, firme.", erros: ["Quadril caindo (lombar afundando)", "Quadril alto demais", "Prender a respiração"] }],
+    [/abdominal|crunch|infra|elevacao de pernas/, { sinta: "Abdômen.", erros: ["Puxar o pescoço com as mãos", "Usar impulso", "Lombar saindo do chão"] }]
+  ];
+  var GUIA_GRUPO = {
+    peito: { sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Usar impulso", "Encurtar o movimento"] },
+    costas: { sinta: "Costas.", erros: ["Puxar só com os braços", "Arredondar a coluna"] },
+    ombro: { sinta: "Ombros.", erros: ["Arquear a lombar", "Balançar o corpo"] },
+    biceps: { sinta: "Bíceps.", erros: ["Balançar o tronco", "Cotovelos se mexendo"] },
+    triceps: { sinta: "Tríceps.", erros: ["Cotovelos se mexendo", "Encurtar o movimento"] },
+    coxa: { sinta: "Coxas e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão"] },
+    posterior: { sinta: "Posterior de coxa e glúteos.", erros: ["Arredondar a coluna", "Voltar rápido, sem controlar"] },
+    gluteo: { sinta: "Glúteos.", erros: ["Arquear a lombar", "Fazer rápido, sem segurar no fim"] },
+    panturrilha: { sinta: "Panturrilha.", erros: ["Movimento curto", "Quicar embaixo"] },
+    abdomen: { sinta: "Abdômen.", erros: ["Prender a respiração", "Usar impulso"] }
+  };
+  function guiaDe(nome) {
+    var n = execNorm(nome);
+    if (!n || /^mobilidade|alongamento|liberacao/.test(n)) return null;
+    for (var i = 0; i < GUIA_PADRAO.length; i++) if (GUIA_PADRAO[i][0].test(n)) return GUIA_PADRAO[i][1];
+    var g = n.split(" ")[0];
+    return GUIA_GRUPO[g] || null;
+  }
+  // Respiração e carga inicial: regras gerais, iguais para todo exercício de força.
+  var GUIA_RESP = "Solte o ar na parte de força (empurrar, puxar, subir) e puxe o ar na volta, sem prender a respiração.";
+  var GUIA_CARGA = "Comece leve: escolha uma carga em que, na última série, ainda daria para fazer 3 ou 4 repetições. Na próxima vez o app sugere quanto subir.";
+  function guiaSecoesHtml(nome) {
+    var g = guiaDe(nome); if (!g) return "";
+    return (g.aj ? '<div class="exec-label">POSIÇÃO E AJUSTE</div><p class="exec-text">' + escapeHtml(g.aj) + '</p>' : '') +
+      '<div class="exec-label">ONDE SENTIR</div><p class="exec-text">' + escapeHtml(g.sinta) + '</p>' +
+      '<div class="exec-label">ERROS COMUNS</div><ul class="guia-erros">' + g.erros.map(function (e) { return '<li>' + escapeHtml(e) + '</li>'; }).join("") + '</ul>' +
+      '<div class="exec-label">RESPIRAÇÃO</div><p class="exec-text">' + escapeHtml(GUIA_RESP) + '</p>' +
+      '<div class="exec-label">PRIMEIRA VEZ?</div><p class="exec-text">' + escapeHtml(GUIA_CARGA) + '</p>';
+  }
+  // O aluno nunca registrou carga nem marcou série desse exercício.
+  function exPrimeiraVez(s, nome) {
+    var k = normNome(nome); if (!k || !s) return false;
+    return !(s.sessoes || []).some(function (ses) {
+      return (ses.cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; }) || (ses.seriesPorEx || []).some(function (x) { return normNome(x.exercicio) === k; });
+    });
+  }
+  function guiaPrimeiraVezHtml(s, ex, equip) {
+    if (!ex || !ex.nome || !exPrimeiraVez(s, ex.nome)) return "";
+    var g = guiaDe(ex.nome); if (!g) return "";
+    return '<div class="guia-pv"><div class="guia-pv-t">👋 Primeira vez neste exercício?</div><ul>' +
+      (g.aj ? '<li><b>Posição:</b> ' + escapeHtml(g.aj) + '</li>' : '') +
+      '<li><b>Sinta em:</b> ' + escapeHtml(g.sinta) + '</li>' +
+      '<li><b>Evite:</b> ' + escapeHtml(g.erros[0].charAt(0).toLowerCase() + g.erros[0].slice(1)) + '.</li>' +
+      '<li><b>Carga:</b> comece leve, deixando sobrar 3 ou 4 repetições.</li></ul>' +
+      '<button type="button" class="guia-pv-b" data-info="' + escapeAttr(ex.nome) + '" data-info-equip="' + escapeAttr(equip || "") + '">Ver o passo a passo completo →</button></div>';
+  }
+
   // ---------- Animação de referência (provisória) ----------
   // Enquanto o Matheus não grava o vídeo de um exercício, o app mostra uma animação curta de
   // referência (arquivos em /exercicios-ref/, vindos do repositório público omercotkd/exercises-gifs,
@@ -5806,7 +6003,8 @@ function startApp() {
       (provisorio ? '<p class="video-prov">🌐 Vídeo de referência da internet. Em breve, o vídeo do Matheus.</p>' : '') +
       (execTxt ? '<div class="exec-label">COMO FAZER</div>' : '') +
       (mi ? '<p class="mob-prog-line">Nível ' + mi.nivel + ' de ' + mi.niveis + ' · ' + escapeHtml(mi.serie) + '</p>' : '') +
-      (execTxt ? '<p class="exec-text">' + escapeHtml(execTxt) + '</p>' : '<p class="exec-text" style="font-style:italic;color:var(--ink-soft)">Sem instruções cadastradas.</p>') +
+      (execTxt ? '<p class="exec-text">' + escapeHtml(execTxt) + '</p>' : (guiaDe(ex.nome) ? '' : '<p class="exec-text" style="font-style:italic;color:var(--ink-soft)">Sem instruções cadastradas.</p>')) +
+      (mi ? '' : guiaSecoesHtml(ex.nome)) +
       '</div>';
     document.getElementById("detailOverlay").hidden = false;
     document.getElementById("detailClose").addEventListener("click", closeInfo);
@@ -7478,6 +7676,16 @@ function startApp() {
         '<div class="tr-alert-settings">Avisar quando passar de <input type="number" id="inactiveThresholdInput" min="1" max="60" value="' + escapeAttr(trLimiarDias()) + '"> dias sem check-in</div>' },
       { k: "planos", t: "Plano vencendo", n: vencChips.length, html: vencChips.length ? '<div class="tr-alert-chips">' + vencChips.join("") + '</div>' : '<p class="tr-roster-meta">Nenhum plano vencendo nos próximos dias.</p>' }
     ];
+    // Carga parada: alunos que treinam mas repetem a mesma carga no mesmo exercício há 3+ treinos.
+    var paradas = allStudents.filter(function (x) { return !trSumido(x.s) && !trSemAcesso(x.s); }).map(function (x) { return { slug: x.slug, s: x.s, l: cargasParadas(x.s) }; })
+      .filter(function (x) { return x.l.length; }).sort(function (a, b) { return b.l[0].vezes - a.l[0].vezes; });
+    var paradaChips = paradas.map(function (x) {
+      var p0 = x.l[0], extra = x.l.length > 1 ? " · +" + (x.l.length - 1) + " exercício" + (x.l.length > 2 ? "s" : "") : "";
+      return chipAl(x, feedNomeEx(p0.ex) + ": " + fmtKgNum(p0.kg) + " kg há " + p0.vezes + " treinos" + extra, "var(--sa-accent)");
+    });
+    abasAl.push({ k: "carga", t: "Carga parada", n: paradaChips.length, html: paradaChips.length
+      ? '<p class="tr-roster-meta" style="margin:0 0 8px">Mesma carga nas últimas 3 vezes ou mais. Vale ajustar a carga, as repetições ou trocar a variação.</p><div class="tr-alert-chips">' + paradaChips.join("") + '</div>'
+      : '<p class="tr-roster-meta">Ninguém com carga parada. 💪</p>' });
     if (mgTotal) abasAl.push({ k: "gratis", t: "Mês grátis", n: mgChips.length, html:
       '<div class="mg-nums">' + [[mgG.teste.length, "no teste", "#8fb3ff"], [mgG.acabando.length, "acabando (7 dias)", "#ffc247"], [mgG.renovou.length, "renovaram", "#34d399"], [mgG.nao.length, "não renovaram", "#f87171"]].map(function (v) { return '<div class="mg-num"><b style="color:' + v[2] + '">' + v[0] + '</b><span>' + v[1] + '</span></div>'; }).join("") + '</div>' +
       (mgTaxa !== null ? '<p class="tr-roster-meta" style="text-align:center;margin:2px 0 8px">' + mgTaxa + '% dos que terminaram o mês grátis renovaram</p>' : '') +
@@ -7522,6 +7730,7 @@ function startApp() {
           '<div class="tr-more-menu">' +
           '<button type="button" class="tr-resumo-btn" data-resumo="' + escapeAttr(slug) + '" aria-expanded="' + (aberto ? "true" : "false") + '">' + (aberto ? "📊 Fechar resumo" : "📊 Ver resumo") + '</button>' +
           (statusKey === "sumido" ? chamarBotaoHtml(slug).replace(/ class="sa-cta-ghost" style="[^"]*"/, "") : "") +
+          '<button type="button" data-chat-abrir="' + escapeAttr(slug) + '" data-chat-nome="' + escapeAttr(s.nome || slug) + '">💬 Conversa no app</button>' +
           '<button type="button" data-volta="' + escapeAttr(slug) + '">🎁 Chamar de volta (raspadinha)</button>' +
           '<button type="button" data-copy="' + escapeAttr(slug) + '">📋 Copiar convite</button>' +
           '<button type="button" data-metas-de="' + escapeAttr(slug) + '">🎯 Metas do aluno</button>' +
@@ -8396,20 +8605,45 @@ function startApp() {
     }
     return '<div class="' + cls + '">' + txt + '</div>';
   }
-  // Sugestão de carga para a próxima sessão, com base na última vez que o exercício foi feito.
-  // Regra simples (não é IA): se a última sessão com esse exercício fez todas as séries
-  // planejadas e o PSE foi até 8, sugere +2,5 kg sobre a maior carga usada; senão, mantém.
-  // Usa só o que o app já guarda (cargasLog, seriesPorEx, pse). O app não registra as
-  // repetições feitas, então "todas as séries" é o critério de conclusão.
-  function sugestaoCargaNote(ex) {
+  // Sugestão de carga (regra fixa, não é IA): olha a última sessão em que o exercício foi feito
+  // e decide subir, manter (e tentar +1 repetição) ou baixar. Base: progressão autorregulada por
+  // repetições na reserva (RIR) e progressão dupla (primeiro repetições, depois carga).
+  //  - faltaram 2+ séries, ou PSE 10 com série faltando -> baixar um passo
+  //  - faltou 1 série -> manter
+  //  - sobrou 4+ -> subir ~7,5% ; sobrou 3 -> subir ~5%
+  //  - sobrou 1-2 -> manter a carga e tentar +1 repetição
+  //  - foi à falha (0) -> manter
+  //  - sem RIR: PSE até 7 com séries feitas -> subir ~5%; PSE 8+ -> manter
+  //  - o aluno marcou "Cansado" hoje -> nunca sobe (mantém)
+  // O passo arredonda para o que existe na academia: 1 kg (até 10), 2 kg (até 30), 2,5 kg (até 60), 5 kg (acima).
+  function passoCarga(kg) { return kg < 10 ? 1 : (kg <= 30 ? 2 : (kg < 60 ? 2.5 : 5)); }
+  function arredCarga(v, passo) { return Math.max(passo, Math.round(v / passo) * passo); }
+  function calcSugestaoCarga(o) {
+    var kg = o.kg, passo = passoCarga(kg), rir = o.rir, pse = o.pse;
+    var faltou = o.planejadas && o.feitas < o.planejadas ? o.planejadas - o.feitas : 0;
+    var subir = function (pct) { return arredCarga(Math.max(kg + passo, kg * (1 + pct)), passo); };
+    var r;
+    if (faltou >= 2 || (faltou && pse >= 10)) r = { acao: "baixar", kg: arredCarga(kg - passo, passo), por: "Na última vez faltaram " + faltou + " série" + (faltou > 1 ? "s" : "") + " com " + fmtKgNum(kg) + " kg. Baixar um pouco ajuda a completar tudo com boa execução." };
+    else if (faltou) r = { acao: "manter", kg: kg, por: "Na última vez faltou 1 série. Mantenha " + fmtKgNum(kg) + " kg e tente completar todas hoje." };
+    else if (!isNaN(rir) && rir >= 4) r = { acao: "subir", kg: subir(0.075), por: "Você fez todas as séries e disse que ainda daria 4 ou mais repetições. A carga ficou leve: dá para subir com segurança." };
+    else if (!isNaN(rir) && rir === 3) r = { acao: "subir", kg: subir(0.05), por: "Você fez todas as séries e ainda daria 3 repetições. Subir um pouco te mantém perto do esforço certo." };
+    else if (!isNaN(rir) && rir >= 1) r = { acao: "rep", kg: kg, por: "Sobraram " + rir + " repetição" + (rir > 1 ? "ões" : "") + " na última vez: a carga está no ponto. Mantenha e tente fazer 1 repetição a mais em cada série. Quando sobrar 3, a carga sobe." };
+    else if (!isNaN(rir)) r = { acao: "manter", kg: kg, por: "Na última vez você foi até a falha. Mantenha a carga até conseguir sobrar 1 ou 2 repetições." };
+    else if (isNaN(pse)) return null;
+    else if (pse <= 7) r = { acao: "subir", kg: subir(0.05), por: "Você fez todas as séries com esforço " + fmtKgNum(pse) + " de 10. Dá para subir um pouco." };
+    else r = { acao: "manter", kg: kg, por: "O esforço da última vez foi " + fmtKgNum(pse) + " de 10. Mantenha a carga mais uma vez." };
+    if (o.cansado && r.acao === "subir") r = { acao: "manter", kg: kg, por: "Pelo último treino daria para subir, mas hoje você marcou que está cansado. Mantenha " + fmtKgNum(kg) + " kg e sobe na próxima.", cansado: true };
+    return r;
+  }
+  function sugestaoCargaDados(ex) {
     var nome = ((ex && ex.nome) || "").trim();
     var s = nome ? student() : null;
-    if (!s) return "";
+    if (!s) return null;
     var k = normNome(nome), ss = s.sessoes || [], ultima = null;
     for (var i = ss.length - 1; i >= 0; i--) {
       if ((ss[i].cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; })) { ultima = ss[i]; break; }
     }
-    if (!ultima) return "";
+    if (!ultima) return null;
     var pseRaw = ultima.pse;
     var pse = (pseRaw === null || pseRaw === undefined || pseRaw === "") ? NaN : parseFloat(pseRaw);
     var maxVal = 0, feitas = 0;
@@ -8418,30 +8652,53 @@ function startApp() {
       var v = parseFloat(String(c.valor).replace(",", "."));
       if (!isNaN(v) && v > maxVal) maxVal = v;
     });
-    if (!(maxVal > 0)) return "";
+    if (!(maxVal > 0)) return null;
     (ultima.seriesPorEx || []).forEach(function (x) { if (normNome(x.exercicio) === k) feitas += x.n || 0; });
     if (!feitas) feitas = ultima.cargasLog.filter(function (c) { return normNome(c.exercicio) === k; }).length;
-    var planejadas = saExSetCount(ex);
-    var txt;
     var rirE = (ultima.rirLog || []).filter(function (r) { return normNome(r.exercicio) === k; })[0];
     var rir = rirE ? parseInt(String(rirE.rir), 10) : NaN;
-    if (!isNaN(rir) && !(planejadas && feitas < planejadas)) {
-      var passo = maxVal >= 60 ? 5 : 2.5;
-      if (rir >= 4) txt = '💡 Sugestão: <strong>' + fmtKgNum(maxVal + passo) + ' kg</strong> <span class="ex-load-when">· na última vez sobraram 4+ repetições com ' + fmtKgNum(maxVal) + ' kg</span>';
-      else if (rir === 3) txt = '💡 Sugestão: <strong>' + fmtKgNum(maxVal + 2.5) + ' kg</strong> <span class="ex-load-when">· na última vez sobraram 3 repetições com ' + fmtKgNum(maxVal) + ' kg</span>';
-      else if (rir >= 1) txt = '💡 Sugestão: manter <strong>' + fmtKgNum(maxVal) + ' kg</strong> <span class="ex-load-when">· sobraram ' + rir + ' na última vez: carga no ponto certo</span>';
-      else txt = '💡 Sugestão: manter <strong>' + fmtKgNum(maxVal) + ' kg</strong> <span class="ex-load-when">· na última vez foi até a falha</span>';
-      return '<div class="ex-load-note ex-load-sugestao">' + txt + '</div>';
-    }
-    if (isNaN(pse)) return "";
-    if (planejadas && feitas < planejadas) {
-      txt = 'Sugestão: manter <strong>' + fmtKgNum(maxVal) + ' kg</strong> <span class="ex-load-when">· faltaram séries na última vez</span>';
-    } else if (pse > 8) {
-      txt = 'Sugestão: manter <strong>' + fmtKgNum(maxVal) + ' kg</strong> <span class="ex-load-when">· PSE ' + fmtKgNum(pse) + ' na última vez</span>';
-    } else {
-      txt = 'Sugestão: <strong>' + fmtKgNum(maxVal + 2.5) + ' kg</strong> <span class="ex-load-when">· última vez com PSE ' + fmtKgNum(pse) + ' e séries feitas</span>';
-    }
-    return '<div class="ex-load-note ex-load-sugestao">' + txt + '</div>';
+    var cansado = !!(s.humor && s.humor[todayISO()] === "Cansado");
+    var r = calcSugestaoCarga({ kg: maxVal, rir: rir, pse: pse, feitas: feitas, planejadas: saExSetCount(ex), cansado: cansado });
+    if (r) { r.de = maxVal; r.rir = rir; }
+    return r;
+  }
+  function sugestaoCargaNote(ex) {
+    var r = sugestaoCargaDados(ex);
+    if (!r) return "";
+    var titulo = r.acao === "subir" ? 'Hoje: <strong>' + fmtKgNum(r.kg) + ' kg</strong> <span class="ex-load-when">· subir (antes ' + fmtKgNum(r.de) + ' kg)</span>'
+      : r.acao === "baixar" ? 'Hoje: <strong>' + fmtKgNum(r.kg) + ' kg</strong> <span class="ex-load-when">· baixar um pouco</span>'
+      : r.acao === "rep" ? 'Hoje: <strong>' + fmtKgNum(r.kg) + ' kg</strong> <span class="ex-load-when">· mesma carga, +1 repetição</span>'
+      : 'Hoje: manter <strong>' + fmtKgNum(r.kg) + ' kg</strong>';
+    var icone = r.acao === "subir" ? "📈" : (r.acao === "baixar" ? "🔽" : (r.acao === "rep" ? "➕" : "⏸️"));
+    if (!isStudentView()) return '<div class="ex-load-note ex-load-sugestao">' + icone + ' Sugestão para o aluno: ' + titulo + '</div>';
+    var podeUsar = !state.trainerPreview && saExSetCount(ex) > 0;
+    return '<details class="sa-sug sa-sug-' + r.acao + '"><summary><span class="sa-sug-ic">' + icone + '</span><span class="sa-sug-t">' + titulo + '</span><span class="sa-sug-pq">por quê?</span></summary>' +
+      '<div class="sa-sug-por">' + escapeHtml(r.por) + '</div></details>' +
+      (podeUsar ? '<button type="button" class="sa-sug-usar" data-sug-ex="' + escapeAttr(ex.id) + '" data-sug-kg="' + escapeAttr(fmtKgNum(r.kg)) + '">Usar ' + escapeHtml(fmtKgNum(r.kg)) + ' kg nas séries</button>' : '');
+  }
+  // Exercícios com a carga parada: mesma carga máxima nas 3 últimas vezes, a última nos últimos 21 dias.
+  function cargasParadas(s) {
+    var porEx = {}, hoje = Date.now();
+    (s.sessoes || []).forEach(function (ses) {
+      var mx = {};
+      (ses.cargasLog || []).forEach(function (c) {
+        var v = parseFloat(String(c.valor).replace(",", ".")), k = normNome(c.exercicio);
+        if (k && !isNaN(v) && v > 0 && (!mx[k] || v > mx[k])) mx[k] = v;
+      });
+      Object.keys(mx).forEach(function (k) { (porEx[k] = porEx[k] || []).push({ d: ses.date || "", ts: ses.ts || 0, kg: mx[k] }); });
+    });
+    var out = [];
+    Object.keys(porEx).forEach(function (k) {
+      var l = porEx[k].sort(function (a, b) { return (a.ts || 0) - (b.ts || 0) || (a.d < b.d ? -1 : 1); });
+      if (l.length < 3) return;
+      var u = l.slice(-3);
+      if (u[0].kg !== u[1].kg || u[1].kg !== u[2].kg) return;
+      if (u[2].ts && hoje - u[2].ts > 21 * 864e5) return;
+      var n = 3;
+      for (var i = l.length - 4; i >= 0 && l[i].kg === u[2].kg; i--) n++;
+      out.push({ ex: k, kg: u[2].kg, vezes: n });
+    });
+    return out.sort(function (a, b) { return b.vezes - a.vezes; });
   }
   function progBadgeHtml(cat) {
     var mi = cat && mobInfo(cat);
@@ -12192,6 +12449,7 @@ function startApp() {
       // Ordem pensada para o aluno: o treino de hoje logo no começo; progresso (meta da semana com
       // os dias + fogo do mês) num bloco só, depois; avisos e dicas por último.
       saBlackFridayHtml(s, plan) +
+      mesAvisoHojeHtml(s) +
       saMesGratisAvisoHtml(s, plan) +
       reavCardAlunoHtml(s, plan) +
       novidadeHtml +
@@ -12585,7 +12843,7 @@ function startApp() {
           var catForVideo = findCatalog(ex.nome);
           var hasVideoClip = !!(catForVideo && videoDe(catForVideo));
           var videoEhRef = hasVideoClip && !(catForVideo.video || "").trim();
-          var temComoFazer = !!(catForVideo && (catForVideo.exec || mobInfo(catForVideo) || execPadrao(catForVideo.nome)));
+          var temComoFazer = !!(catForVideo && (catForVideo.exec || mobInfo(catForVideo) || execPadrao(catForVideo.nome) || guiaDe(catForVideo.nome)));
           var infoHtml = hasVideoClip || temComoFazer ? "" : infoBtnHtml(ex);
           var videoBtnHtml = (hasVideoClip ?
             '<button type="button" class="sa-video-btn" data-info="' + escapeAttr(ex.nome) + '" data-info-equip="' + escapeAttr(effectiveEquip(ex)) + '"><span class="sa-video-play">▶</span> ' + (videoEhRef ? "Ver animação de como fazer" : "Ver vídeo de como fazer") + '</button>' :
@@ -12639,6 +12897,7 @@ function startApp() {
             (ex.tecnica && tecInfo(ex.tecnica) ? '<div class="sa-tec"><div class="sa-tec-l"><span class="sa-tec-t">⚡ ' + escapeHtml(tecInfo(ex.tecnica).nome.toUpperCase()) + '</span>' +
               ((ex.tecnicaDet || tecInfo(ex.tecnica).det) ? '<span class="sa-tec-d">' + escapeHtml(ex.tecnicaDet || tecInfo(ex.tecnica).det) + '</span>' : '') + '</div>' +
               '<button type="button" class="sa-tec-btn" data-tec="' + ex.tecnica + '" data-tec-det="' + escapeAttr(ex.tecnicaDet || "") + '">Como fazer</button></div>' : '') +
+            guiaPrimeiraVezHtml(s, ex, effectiveEquip(ex)) +
             videoBtnHtml +
             saExStatsHtml(ex, data.isComp, linksToNext) +
             (setCount && tecDropN(ex) && !data.isComp ? '<div class="sa-drop-leg">↓ cada queda: tire ~' + escapeHtml(String(tecNum(tecCfg(ex).pct, 20))) + '% da carga e continue, sem descansar</div>' : '') +
@@ -12646,6 +12905,7 @@ function startApp() {
             (ex.obs ? '<div class="sa-ex-note"><span class="sa-ex-note-label">📝 Observação do treinador</span>' + escapeHtml(ex.obs) + '</div>' : '') +
             rirHtml +
             obsAlunoHtml +
+            (!state.trainerPreview && !state.atendimento ? '<button type="button" class="ch-ex-btn" data-chat-ex="' + escapeAttr(ex.nome || "") + '">❓ Tirar dúvida deste exercício com o Matheus</button>' : '') +
             '</div>');
         }
         return chainLen > 1 ? '<div class="sa-chain-group">' + cardsHtml.join("") + '</div>' : cardsHtml.join("");
@@ -13582,6 +13842,7 @@ function startApp() {
         saSessoesNovas[novaSessao.id] = true;
         addCheckinToday(s);
         if (pse !== null && pse !== undefined) addFeedback(s, pse, comment);
+        if (!state.atendimento && !state.trainerPreview) chatDoTreino(state.slug, novaSessao.nome, comment, obsLog);
         if (sess.kind === "treino") saAdvanceRotation(plan);
         s.sessaoEmAndamento = null;
         state.saTab = "hoje";
@@ -13794,10 +14055,251 @@ function startApp() {
       '</div></div>';
   }
   // ---------- Histórico ----------
+  // ---------- Conversa aluno <-> personal (/api/chat) ----------
+  // Uma conversa por aluno. O aluno abre pelo balão no topo (ou "Tirar dúvida" no exercício); o personal pela
+  // lista "💬 Mensagens" ou pelo ⋯ do aluno. Os comentários do fim do treino também entram na conversa.
+  var CHAT = { slug: null, nome: "", msgs: [], timer: null, ctx: null, nl: 0, nlAt: 0 };
+  function chatApi(q) {
+    return fetch("/api/chat" + q, { headers: feedHeaders(), cache: "no-store" }).then(function (r) {
+      if (r.status === 401) { authExpired(); throw new Error("401"); }
+      return r.json();
+    });
+  }
+  function chatEnviar(slug, txt, tipo, ref) {
+    return fetch("/api/chat", { method: "POST", headers: feedHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ slug: slug, txt: txt, tipo: tipo || "", ref: ref || "" }) })
+      .then(function (r) { return r.json().then(function (b) { return { st: r.status, b: b }; }); });
+  }
+  function chatSouEu(m) { return isTrainerRole() && !(state.trainerPreview) ? m.de === "personal" : m.de === "aluno"; }
+  function chatHora(ts) { var d = new Date(ts); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function chatDia(ts) {
+    var d = new Date(ts), hoje = new Date(), ontem = new Date(); ontem.setDate(hoje.getDate() - 1);
+    if (d.toDateString() === hoje.toDateString()) return "Hoje";
+    if (d.toDateString() === ontem.toDateString()) return "Ontem";
+    return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+  }
+  function chatMsgsHtml() {
+    if (!CHAT.msgs.length) return '<div class="ch-vazio">' + (isTrainerRole() ? "Nenhuma mensagem ainda. Escreva para " + escapeHtml((CHAT.nome || "").split(" ")[0]) + "." : "Mande sua dúvida para o Matheus. Ele responde por aqui e você recebe o aviso no celular.") + '</div>';
+    var out = "", diaAnt = "";
+    CHAT.msgs.forEach(function (m) {
+      var dia = chatDia(m.ts);
+      if (dia !== diaAnt) { out += '<div class="ch-dia">' + dia + '</div>'; diaAnt = dia; }
+      var etiqueta = m.tipo === "treino" ? "📝 Comentário do treino" + (m.ref ? " · " + m.ref : "") : (m.ref ? "Sobre: " + feedNomeEx(m.ref) : "");
+      out += '<div class="ch-msg ' + (chatSouEu(m) ? "eu" : "outro") + '">' + (etiqueta ? '<div class="ch-ref">' + escapeHtml(etiqueta) + '</div>' : '') +
+        '<div class="ch-txt">' + escapeHtml(m.txt) + '</div><div class="ch-h">' + chatHora(m.ts) + '</div></div>';
+    });
+    return out;
+  }
+  function chatPinta(rolar) {
+    var l = document.getElementById("chLista"); if (!l) return;
+    var noFim = l.scrollHeight - l.scrollTop - l.clientHeight < 60;
+    l.innerHTML = chatMsgsHtml();
+    if (rolar || noFim) l.scrollTop = l.scrollHeight;
+  }
+  function chatCarrega(primeira) {
+    if (!CHAT.slug) return;
+    var slug = CHAT.slug;
+    chatApi("?slug=" + encodeURIComponent(slug) + "&ler=1").then(function (b) {
+      if (CHAT.slug !== slug) return;
+      var antes = CHAT.msgs.length;
+      CHAT.msgs = (b && b.msgs) || [];
+      if (primeira || CHAT.msgs.length !== antes) chatPinta(primeira);
+      chatBadges(true);
+    }).catch(function () { if (primeira) { var l = document.getElementById("chLista"); if (l) l.innerHTML = '<div class="ch-vazio">Sem conexão agora. Tente de novo em instantes.</div>'; } });
+  }
+  function chatFechar() {
+    var ov = document.getElementById("chatOv"); if (ov) ov.remove();
+    clearInterval(CHAT.timer); CHAT.timer = null; CHAT.slug = null; CHAT.ctx = null;
+    document.removeEventListener("visibilitychange", chatVis);
+    chatBadges(true);
+  }
+  function chatVis() { if (document.visibilityState === "visible") chatCarrega(false); }
+  function chatAbrir(slug, nome, ctx) {
+    if (!slug) return;
+    var lstOv = document.getElementById("chatListaOv"); if (lstOv) lstOv.remove();
+    chatFechar();
+    CHAT.slug = slug; CHAT.nome = nome || ""; CHAT.msgs = []; CHAT.ctx = ctx || null;
+    var ov = document.createElement("div"); ov.id = "chatOv"; ov.className = "ch-ov";
+    var titulo = isTrainerRole() && !state.trainerPreview ? (nome || slug) : "Matheus";
+    ov.innerHTML = '<div class="ch-box" role="dialog" aria-label="Conversa">' +
+      '<div class="ch-top"><button type="button" class="ch-x" id="chX" aria-label="Fechar">←</button><div class="ch-tit"><b>' + escapeHtml(titulo) + '</b><span>' + (isTrainerRole() && !state.trainerPreview ? "aluno" : "seu personal") + '</span></div></div>' +
+      '<div class="ch-lista" id="chLista"><div class="ch-vazio">Carregando…</div></div>' +
+      '<form class="ch-form" id="chForm">' + (CHAT.ctx && CHAT.ctx.ref ? '<div class="ch-ctx" id="chCtx">Sobre: <b>' + escapeHtml(feedNomeEx(CHAT.ctx.ref)) + '</b><button type="button" id="chCtxX" aria-label="Tirar">✕</button></div>' : '') +
+      '<div class="ch-linha"><textarea id="chTxt" rows="1" maxlength="1000" placeholder="' + (isTrainerRole() && !state.trainerPreview ? "Responder…" : "Escreva sua dúvida…") + '"></textarea><button type="submit" class="ch-env" id="chEnv" aria-label="Enviar">➤</button></div></form></div>';
+    document.body.appendChild(ov);
+    document.getElementById("chX").onclick = chatFechar;
+    ov.addEventListener("click", function (e) { if (e.target === ov) chatFechar(); });
+    var cx = document.getElementById("chCtxX"); if (cx) cx.onclick = function () { CHAT.ctx = null; var c = document.getElementById("chCtx"); if (c) c.remove(); };
+    var ta = document.getElementById("chTxt");
+    ta.addEventListener("input", function () { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight, 120) + "px"; });
+    document.getElementById("chForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var txt = ta.value.trim(); if (!txt || CHAT.enviando) return;
+      CHAT.enviando = true; document.getElementById("chEnv").disabled = true;
+      var ctx = CHAT.ctx;
+      chatEnviar(CHAT.slug, txt, ctx && ctx.tipo, ctx && ctx.ref).then(function (x) {
+        CHAT.enviando = false; var bt = document.getElementById("chEnv"); if (bt) bt.disabled = false;
+        if (x.st === 429) { showToast("Você mandou muitas mensagens hoje. Continue amanhã.", true); return; }
+        if (x.st !== 200 || !x.b || !x.b.msg) { showToast("Não consegui enviar. Confira a internet.", true); return; }
+        ta.value = ""; ta.style.height = "auto";
+        CHAT.ctx = null; var c = document.getElementById("chCtx"); if (c) c.remove();
+        CHAT.msgs.push(x.b.msg); chatPinta(true);
+      }).catch(function () { CHAT.enviando = false; var bt = document.getElementById("chEnv"); if (bt) bt.disabled = false; showToast("Não consegui enviar. Confira a internet.", true); });
+    });
+    if (!CHAT.ctx) setTimeout(function () { try { ta.focus(); } catch (e) {} }, 50); else ta.focus();
+    chatCarrega(true);
+    CHAT.timer = setInterval(function () { if (document.visibilityState === "visible") chatCarrega(false); }, 8000);
+    document.addEventListener("visibilitychange", chatVis);
+  }
+  // Lista de conversas do personal.
+  function chatListaAbrir() {
+    var ov = document.createElement("div"); ov.id = "chatListaOv"; ov.className = "ch-ov";
+    ov.innerHTML = '<div class="ch-box"><div class="ch-top"><button type="button" class="ch-x" id="chLX" aria-label="Fechar">←</button><div class="ch-tit"><b>Mensagens</b><span>conversas com os alunos</span></div></div>' +
+      '<div class="ch-lista" id="chLL"><div class="ch-vazio">Carregando…</div></div>' +
+      '<div class="ch-nova"><select id="chNova"><option value="">✏️ Nova conversa com…</option>' + Object.keys(state.data.students || {}).sort(function (a, b) { return String(state.data.students[a].nome || a).localeCompare(String(state.data.students[b].nome || b)); }).map(function (k) { return '<option value="' + escapeAttr(k) + '">' + escapeHtml(state.data.students[k].nome || k) + '</option>'; }).join("") + '</select></div></div>';
+    document.body.appendChild(ov);
+    var fecha = function () { ov.remove(); chatBadges(true); };
+    document.getElementById("chLX").onclick = fecha;
+    ov.addEventListener("click", function (e) { if (e.target === ov) fecha(); });
+    document.getElementById("chNova").onchange = function () { var k = this.value; if (k) chatAbrir(k, (state.data.students[k] || {}).nome || k); };
+    chatApi("?lista=1").then(function (b) {
+      var l = document.getElementById("chLL"); if (!l) return;
+      var cs = (b && b.conversas) || [];
+      l.innerHTML = cs.length ? cs.map(function (c) {
+        return '<button type="button" class="ch-conv' + (c.nl ? " nl" : "") + '" data-chat-abrir="' + escapeAttr(c.slug) + '" data-chat-nome="' + escapeAttr(c.nome) + '">' +
+          '<span class="sa-avatar" style="background:hsl(' + avatarHue(c.slug) + ',65%,45%)">' + escapeHtml(initialsOf(c.nome)) + '</span>' +
+          '<span class="ch-conv-m"><b>' + escapeHtml(c.nome) + '</b><span>' + (c.de === "personal" ? "Você: " : "") + escapeHtml(c.txt) + '</span></span>' +
+          '<span class="ch-conv-r"><span>' + chatDia(c.ts) + '</span>' + (c.nl ? '<i>' + c.nl + '</i>' : '') + '</span></button>';
+      }).join("") : '<div class="ch-vazio">Nenhuma conversa ainda. Quando um aluno mandar uma dúvida, ela aparece aqui.</div>';
+    }).catch(function () { var l = document.getElementById("chLL"); if (l) l.innerHTML = '<div class="ch-vazio">Sem conexão agora.</div>'; });
+  }
+  // Bolinhas de não lidas (balão do aluno e botão Mensagens do personal). No máximo 1 consulta por minuto.
+  function chatBadges(forca) {
+    if (!state.slug && !isTrainerRole()) return;
+    var q = isTrainerRole() && !state.slug ? "?lista=1" : (state.slug ? "?slug=" + encodeURIComponent(state.slug) + "&contar=1" : "");
+    if (!q) return;
+    if (!forca && CHAT.nlQ === q && Date.now() - CHAT.nlAt < 60000) { chatPintaBadge(); return; }
+    CHAT.nlAt = Date.now(); CHAT.nlQ = q;
+    chatApi(q).then(function (b) { CHAT.nl = (b && b.naoLidas) || 0; chatPintaBadge(); }).catch(function () {});
+  }
+  function chatPintaBadge() {
+    Array.prototype.forEach.call(document.querySelectorAll(".ch-badge"), function (el) { el.textContent = CHAT.nl > 9 ? "9+" : CHAT.nl; el.hidden = !CHAT.nl; });
+  }
+  function chatBotaoAlunoHtml() {
+    return '<button type="button" class="sa-bell" data-chat-aluno="1" aria-label="Conversa com o Matheus"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z"/></svg><span class="sa-bell-n ch-badge" hidden></span></button>';
+  }
+  // Comentário do fim do treino e observações dos exercícios entram na conversa (o personal responde por lá).
+  function chatDoTreino(slug, nomeTreino, comentario, obsLog) {
+    var fila = [];
+    if (comentario && String(comentario).trim()) fila.push({ txt: String(comentario).trim(), tipo: "treino", ref: String(nomeTreino || "Treino").slice(0, 80) });
+    (obsLog || []).forEach(function (o) { if (o && o.nota) fila.push({ txt: String(o.nota), tipo: "exercicio", ref: String(o.exercicio || "").slice(0, 80) }); });
+    var vai = function () { var m = fila.shift(); if (!m) return; chatEnviar(slug, m.txt, m.tipo, m.ref).then(vai, function () {}); };
+    vai();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-chat-aluno],[data-chat-abrir],[data-chat-lista],[data-chat-ex]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-chat-aluno")) { chatAbrir(state.slug, "Matheus"); return; }
+    if (t.hasAttribute("data-chat-lista")) { chatListaAbrir(); return; }
+    if (t.hasAttribute("data-chat-ex")) { chatAbrir(state.slug, "Matheus", { tipo: "exercicio", ref: t.getAttribute("data-chat-ex") }); return; }
+    var k = t.getAttribute("data-chat-abrir"); state.rosterOpenMenu = null;
+    chatAbrir(k, t.getAttribute("data-chat-nome") || ((state.data.students || {})[k] || {}).nome || k);
+  });
+
+  // ---------- "Seu mês em números" ----------
+  // Mesma conta do servidor (mesStats em netlify/lib/core.mts). O texto do mês fechado vem da IA
+  // (/api/mes, guardado lá: cada mês chama a IA uma vez só); o mês em andamento usa um texto fixo.
+  var MES_NOMES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+  var MES_TXT = {}, MES_BUSCANDO = {};
+  function mesAnteriorIso(m) { var y = +m.slice(0, 4), mm = +m.slice(5, 7) - 1; if (mm < 1) { mm = 12; y--; } return y + "-" + String(mm).padStart(2, "0"); }
+  function mesStatsCli(s, mes) {
+    var ses = (s.sessoes || []).slice().sort(function (a, b) { return String(a.date || "").localeCompare(String(b.date || "")) || (a.ts || 0) - (b.ts || 0); });
+    var ant = mesAnteriorIso(mes), dias = {}, diasAnt = {}, treinos = 0, series = 0, volume = 0, km = 0, recordes = 0, melhor = {}, base = {}, fim = {};
+    ses.forEach(function (x) {
+      var d = String(x.date || ""), m = d.slice(0, 7), mx = {};
+      if (m === ant) diasAnt[d] = 1;
+      (x.cargasLog || []).forEach(function (c) {
+        var k = String(c.exercicio || "").trim().toUpperCase(), v = parseFloat(String(c.valor == null ? "" : c.valor).replace(",", "."));
+        if (k && v > 0 && !(mx[k] >= v)) mx[k] = v;
+      });
+      if (m < mes) { Object.keys(mx).forEach(function (k) { if (!(melhor[k] >= mx[k])) melhor[k] = mx[k]; base[k] = mx[k]; }); return; }
+      if (m !== mes) return;
+      dias[d] = 1;
+      if (x.kind === "corrida") km += (Number(x.distanciaM) || 0) / 1000;
+      else if (!x.kind || x.kind === "treino") { treinos++; series += Number(x.seriesLogadas) || 0; volume += Number(x.volumeKg) || 0; }
+      Object.keys(mx).forEach(function (k) {
+        if (melhor[k] !== undefined && mx[k] > melhor[k]) recordes++;
+        if (!(melhor[k] >= mx[k])) melhor[k] = mx[k];
+        if (base[k] === undefined) base[k] = mx[k];
+        fim[k] = mx[k];
+      });
+    });
+    var evo = null;
+    Object.keys(fim).forEach(function (k) { var g = fim[k] / base[k] - 1; if (g > 0.02 && g <= 3 && (!evo || g > evo.g)) evo = { g: g, ex: k, de: base[k], para: fim[k] }; });
+    return { mes: mes, dias: Object.keys(dias).length, diasAnt: Object.keys(diasAnt).length, treinos: treinos, series: series, volume: Math.round(volume), km: Math.round(km * 10) / 10, recordes: recordes,
+      evolucao: evo ? { ex: evo.ex, de: evo.de, para: evo.para, pct: Math.round(evo.g * 100) } : null };
+  }
+  function mesOpcoes(s) {
+    var atual = todayISO().slice(0, 7), fechado = mesAnteriorIso(atual), op = [];
+    var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+    if (mesStatsCli(s, fechado).dias) op.push({ m: fechado, fechado: true, t: cap(MES_NOMES[+fechado.slice(5, 7) - 1]) });
+    op.push({ m: atual, fechado: false, t: cap(MES_NOMES[+atual.slice(5, 7) - 1]) + " até agora" });
+    return op;
+  }
+  function mesTextoFixo(st, nomeMes, fechado) {
+    var p = (st.dias === 1 ? "1 dia treinado" : st.dias + " dias treinados");
+    if (!fechado) {
+      var hoje = new Date(), ult = new Date(hoje.getFullYear(), hoje.getMonth() + 1, 0).getDate(), falta = ult - hoje.getDate();
+      return st.dias ? "Até agora, " + p + " em " + nomeMes + (st.recordes ? " e " + st.recordes + (st.recordes === 1 ? " recorde" : " recordes") + " de carga" : "") + ". " + (falta > 0 ? "Faltam " + falta + (falta === 1 ? " dia" : " dias") + " pro mês acabar: bora fechar forte!" : "Último dia do mês: fecha com chave de ouro!")
+        : "Ainda sem treinos em " + nomeMes + ". O primeiro treino é o que puxa os outros: bora?";
+    }
+    return p + " em " + nomeMes + (st.evolucao ? ", com " + feedNomeEx(st.evolucao.ex) + " saindo de " + fmtKgNum(st.evolucao.de) + " para " + fmtKgNum(st.evolucao.para) + " kg" : "") + ". Bora fazer o próximo mês ainda melhor!";
+  }
+  function mesNumerosHtml(s) {
+    var op = mesOpcoes(s), sel = op.filter(function (o) { return o.m === state.mesNumSel; })[0] || op[0];
+    var st = mesStatsCli(s, sel.m), nomeMes = MES_NOMES[+sel.m.slice(5, 7) - 1];
+    var chave = state.slug + ":" + sel.m, txt = sel.fechado ? MES_TXT[chave] : null;
+    var tile = function (n, t, extra) { return '<div class="mn-tile"><b>' + n + '</b><span>' + t + '</span>' + (extra || "") + '</div>'; };
+    var dif = st.dias - st.diasAnt, difHtml = sel.fechado && st.diasAnt ? '<i class="' + (dif >= 0 ? "up" : "down") + '">' + (dif > 0 ? "+" + dif : dif === 0 ? "=" : dif) + ' vs mês anterior</i>' : "";
+    var tiles = tile(st.dias, st.dias === 1 ? "dia treinado" : "dias treinados", difHtml) + tile(st.treinos, st.treinos === 1 ? "treino" : "treinos") + tile(st.series, "séries") +
+      tile(st.volume >= 1000 ? fmtKgNum(Math.round(st.volume / 100) / 10) + " t" : st.volume + " kg", "levantados") + (st.recordes ? tile(st.recordes, st.recordes === 1 ? "recorde" : "recordes") : "") +
+      (st.km ? tile(fmtKgNum(st.km), "km de corrida") : "");
+    var texto = txt ? escapeHtml(txt) : (sel.fechado && st.dias && !MES_TXT[chave + ":falhou"] ? '<span class="mn-esc">✍️ Escrevendo o seu resumo…</span>' : escapeHtml(mesTextoFixo(st, nomeMes, sel.fechado)));
+    return '<div class="sa-card mn-card"><div class="sa-card-inner">' +
+      '<div class="sa-mood-label">📊 SEU MÊS EM NÚMEROS</div>' +
+      (op.length > 1 ? '<div class="mn-abas">' + op.map(function (o) { return '<button type="button" class="mn-aba' + (o.m === sel.m ? " on" : "") + '" data-mes-num="' + o.m + '">' + escapeHtml(o.t) + '</button>'; }).join("") + '</div>' : '<div class="mn-mes sa-display">' + escapeHtml(sel.t.toUpperCase()) + '</div>') +
+      '<div class="mn-tiles">' + tiles + '</div>' +
+      (st.evolucao ? '<div class="mn-evo">🏆 Maior evolução: <b>' + escapeHtml(feedNomeEx(st.evolucao.ex)) + '</b> · ' + fmtKgNum(st.evolucao.de) + ' → ' + fmtKgNum(st.evolucao.para) + ' kg <span>(+' + st.evolucao.pct + '%)</span></div>' : '') +
+      '<div class="mn-txt" id="mnTxt" data-mes="' + sel.m + '">' + texto + '</div>' +
+      (sel.fechado && txt ? '<div class="mn-ass">— Matheus</div>' : '') +
+      '</div></div>';
+  }
+  function mesBuscaTexto(s) {
+    var el = document.getElementById("mnTxt"); if (!el) return;
+    var mes = el.getAttribute("data-mes"), chave = state.slug + ":" + mes;
+    if (mes >= todayISO().slice(0, 7) || MES_TXT[chave] || MES_TXT[chave + ":falhou"] || MES_BUSCANDO[chave]) return;
+    var st = mesStatsCli(s, mes); if (!st.dias) return;
+    var falhou = function () { MES_TXT[chave + ":falhou"] = 1; var e = document.getElementById("mnTxt"); if (e && e.getAttribute("data-mes") === mes) e.textContent = mesTextoFixo(st, MES_NOMES[+mes.slice(5, 7) - 1], true); };
+    try { var lc = localStorage.getItem("mesTxt:" + chave); if (lc) { MES_TXT[chave] = lc; render(); return; } } catch (e) {}
+    MES_BUSCANDO[chave] = 1;
+    fetch("/api/mes", { method: "POST", headers: feedHeaders({ "Content-Type": "application/json" }), body: JSON.stringify({ slug: state.slug, mes: mes }) })
+      .then(function (r) { return r.json(); })
+      .then(function (b) {
+        MES_BUSCANDO[chave] = 0;
+        if (b && b.ok && b.texto) { MES_TXT[chave] = String(b.texto); try { localStorage.setItem("mesTxt:" + chave, MES_TXT[chave]); } catch (e) {} if (state.saTab === "historico") render(); }
+        else falhou();
+      }).catch(function () { MES_BUSCANDO[chave] = 0; falhou(); });
+  }
+  // Tela Hoje, nos 7 primeiros dias do mês: aviso de que o resumo do mês passado está pronto.
+  function mesAvisoHojeHtml(s) {
+    if (new Date().getDate() > 7 || state.atendimento) return "";
+    var fechado = mesAnteriorIso(todayISO().slice(0, 7));
+    if (!mesStatsCli(s, fechado).dias) return "";
+    return '<button type="button" class="sa-card mn-aviso" data-sa-tab="historico" data-mes-ir="' + fechado + '"><span>📊</span><span><b>Seu ' + escapeHtml(MES_NOMES[+fechado.slice(5, 7) - 1]) + ' em números está pronto</b><br>Veja quanto você evoluiu no mês →</span></button>';
+  }
   function renderAbaHistorico(s) {
     var sessoes = (s.sessoes || []).slice();
     var importadas = (s.atividadesImportadas || []).slice();
-    var evolutionHtml = avAlunoHtml(s) + saCalendarioHtml(s) + saVolumeCardHtml(s) + cargaEvolutionCardHtml(s);
+    var evolutionHtml = mesNumerosHtml(s) + avAlunoHtml(s) + saCalendarioHtml(s) + saVolumeCardHtml(s) + cargaEvolutionCardHtml(s);
     var importBtn = '<button type="button" class="sa-cta-ghost" id="btnImportarRelogio" style="width:100%;text-align:center">⌚ Importar atividade do Garmin / relógio</button>' +
       '<button type="button" class="sa-cta-ghost" id="btnIntervalsHist" style="width:100%;text-align:center;margin-top:8px">🔄 Sincronizar com o Intervals.icu</button>' + corrIntervalsStatusHtml();
     if (!sessoes.length && !importadas.length) {
@@ -15389,7 +15891,7 @@ function startApp() {
       '<div class="sa-brand-text"><div class="sa-brand-name sa-display">TREINO ONLINE</div>' +
       '<div class="sa-brand-sub">MATHEUS VENÂNCIO · CREF 038618-G/SC</div></div></div>' +
       // À vista só o sininho; o resto num menu "⚙️ Configurações" (os botões continuam com os mesmos ids).
-      '<div class="tr-topbar-actions"><a href="/timer.html?de=app" class="tr-btn-outline" style="text-decoration:none">⏱️ Timer</a>' + trBellHtml() +
+      '<div class="tr-topbar-actions"><button type="button" class="tr-btn-outline ch-tr-btn" data-chat-lista="1">💬 Mensagens<span class="ch-badge ch-badge-tr" hidden></span></button><a href="/timer.html?de=app" class="tr-btn-outline" style="text-decoration:none">⏱️ Timer</a>' + trBellHtml() +
       '<details class="tr-cfg"><summary class="tr-btn-outline">⚙️ Configurações</summary><div class="tr-cfg-menu">' +
       '<button type="button" id="btnCopyFormLink" class="tr-btn-outline">🔗 Link pra aluno novo</button>' +
       '<button type="button" id="btnAcervo" class="tr-btn-outline">🎬 Acervo de vídeos</button>' +
@@ -16301,7 +16803,7 @@ function startApp() {
       '<div class="sa-brand"><img src="' + PDF_LOGO_DATA_URL + '" alt="">' +
       '<div class="sa-brand-text"><div class="sa-brand-name sa-display">TREINO ONLINE</div>' +
       '<div class="sa-brand-sub">MATHEUS VENÂNCIO · CREF 038618-G/SC</div></div></div>' +
-      '<div class="sa-hdr-r"><a class="sa-bell" href="/timer.html?de=app" aria-label="Timer de treino" style="text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg></a>' + saBellHtml(s) + '<button type="button" class="sa-hdr-av" data-sa-tab="perfil" aria-label="Meu perfil e foto">' + saAvatarHtml(s.nome, "sa-avatar", s.fotoUrl) + (s.fotoUrl ? "" : '<span class="sa-hdr-cam">📷</span>') + '</button></div>' +
+      '<div class="sa-hdr-r"><a class="sa-bell" href="/timer.html?de=app" aria-label="Timer de treino" style="text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg></a>' + (state.atendimento ? "" : chatBotaoAlunoHtml()) + saBellHtml(s) + '<button type="button" class="sa-hdr-av" data-sa-tab="perfil" aria-label="Meu perfil e foto">' + saAvatarHtml(s.nome, "sa-avatar", s.fotoUrl) + (s.fotoUrl ? "" : '<span class="sa-hdr-cam">📷</span>') + '</button></div>' +
       '</div>';
 
     var navHtml = '<div class="sa-nav">' + saTabsFor(s).map(function (tb) {
@@ -16733,6 +17235,34 @@ function startApp() {
     // Student's own free-text note per exercise ("doeu no ombro", "hoje foi
     // fácil"...) -- autosaves the same way cargas do, and grows with the
     // text so a longer note doesn't get clipped inside its little box.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mes-num]"), function (b) {
+      b.addEventListener("click", function () { state.mesNumSel = b.getAttribute("data-mes-num"); render(); });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-mes-ir]"), function (b) {
+      b.addEventListener("click", function () { state.mesNumSel = b.getAttribute("data-mes-ir"); });
+    });
+    if (state.saTab === "historico") mesBuscaTexto(s);
+    // "Usar X kg nas séries": coloca a carga sugerida nas séries ainda não feitas hoje.
+    Array.prototype.forEach.call(document.querySelectorAll("[data-sug-ex]"), function (b) {
+      b.addEventListener("click", function () {
+        var card = b.closest(".sa-ex-card"); if (!card) return;
+        var kg = b.getAttribute("data-sug-kg"), n = 0;
+        Array.prototype.forEach.call(card.querySelectorAll("[data-carga-ex]"), function (inp) {
+          var cell = inp.closest(".sa-set-cell");
+          if (cell && cell.classList.contains("done")) return;
+          var entry = saCurrentExMap[inp.getAttribute("data-carga-ex")]; if (!entry || entry.isComp) return;
+          if (!entry.ex.cargas) entry.ex.cargas = {};
+          entry.ex.cargas["s" + (parseInt(inp.getAttribute("data-carga-idx"), 10) + 1)] = kg;
+          inp.value = kg; n++;
+          // A carga foi escolhida hoje: quando o aluno marcar a série como feita, ela vai pro histórico.
+          var sess = s.sessaoEmAndamento;
+          if (sess) { if (!sess.typedSets) sess.typedSets = {}; sess.typedSets[entry.ex.id + ":" + inp.getAttribute("data-carga-idx")] = true; }
+        });
+        // Só preenche: a série conta como feita quando o aluno confirma (✓ ou digitando), como a carga da última vez.
+        if (n) scheduleSave();
+        b.classList.add("ok"); b.textContent = n ? "✓ " + kg + " kg nas séries · marque ✓ quando fizer" : "Todas as séries já foram feitas";
+      });
+    });
     Array.prototype.forEach.call(document.querySelectorAll("[data-rir-ex]"), function (b) {
       b.addEventListener("click", function () {
         var entry = saCurrentExMap[b.getAttribute("data-rir-ex")]; if (!entry) return;
@@ -18882,6 +19412,7 @@ function startApp() {
     else if (state.viewAcervo) renderAcervo();
     else renderRoster();
     undoSync();
+    if (document.querySelector(".ch-badge")) chatBadges(false);
   }
 
   // ---------- roster PIN gate ----------
@@ -19724,19 +20255,36 @@ function startApp() {
     // Último treino A com cargas e repetições sobrando: mostra a sugestão de carga na demonstração.
     sessoes[0].cargasLog = ["S1", "S2", "S3"].map(function (sr) { return { exercicio: "PEITO SUPINO BARRA", serie: sr, valor: "50" }; });
     sessoes[0].seriesPorEx = [{ exercicio: "PEITO SUPINO BARRA", n: 3 }];
-    sessoes[0].rirLog = [{ exercicio: "PEITO SUPINO BARRA", rir: "3" }];
+    sessoes[0].rirLog = [{ exercicio: "PEITO SUPINO BARRA", rir: "3" }, { exercicio: "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", rir: "1" }];
+    sessoes[0].cargasLog = sessoes[0].cargasLog.concat(["S1", "S2", "S3"].map(function (sr) { return { exercicio: "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", serie: sr, valor: "45" }; }));
+    sessoes[0].seriesPorEx.push({ exercicio: "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", n: 3 });
+    // Treino B: faltaram 2 séries no agachamento hack -> a sugestão manda baixar um pouco.
+    sessoes[1].cargasLog = ["S1", "S2"].map(function (sr) { return { exercicio: "COXA AGACHAMENTO HACK", serie: sr, valor: "120" }; });
+    sessoes[1].seriesPorEx = [{ exercicio: "COXA AGACHAMENTO HACK", n: 2 }];
+    sessoes[1].pse = 9;
     sessoes.push({ id: "demoC5", date: diasAtras(5), ts: Date.now() - 5 * 86400000, kind: "corrida", nome: "Corrida leve", duracaoSeg: 1620, distanciaM: 5000 });
     var aluna = { nome: "Ana Exemplo", plans: [{ id: "dp1", label: "Plano 1", createdAt: Date.now() - 18 * 86400000, archived: false, microciclo: "Microciclo 1", startDate: null, endDate: null, rotationIdx: 0, complementarHidden: true,
       treinos: treinos, complementar: { nome: "VELOCIDADE, AGILIDADE E POTÊNCIA", protocolos: [], grupos: [], nota: "" } }],
       activePlanId: "dp1", checkins: sessoes.map(function (x) { return x.date; }), feedback: [], notas: "", sessoes: sessoes, humor: {}, sessaoEmAndamento: null,
       novidadesVistas: 99, criadoEm: Date.now() - 18 * 86400000, primeiroAcessoEm: Date.now() - 18 * 86400000 };
     var mem = { version: 1, data: { students: { demo: aluna }, templates: [], leads: [], alertaCheckinDias: 7 }, catalog: [] };
+    var demoChat = [
+      { id: "dm1", de: "aluno", tipo: "exercicio", ref: "PEITO SUPINO BARRA", txt: "Senti o ombro na descida do supino. É normal?", ts: Date.now() - 26 * 3600000 },
+      { id: "dm2", de: "personal", txt: "Não é pra sentir no ombro. Desce a barra mais perto da linha do mamilo e deixa os cotovelos uns 45° do corpo, sem abrir tanto. Grava uma série e me manda que eu confiro 👍", ts: Date.now() - 25 * 3600000 },
+      { id: "dm3", de: "aluno", tipo: "treino", ref: "Treino A · Peito e costas", txt: "Fiz o ajuste e melhorou muito!", ts: Date.now() - 3 * 3600000 },
+      { id: "dm4", de: "personal", txt: "Boa! Mantém assim e semana que vem a gente sobe a carga.", ts: Date.now() - 2 * 3600000 }
+    ];
     var realFetch = window.fetch.bind(window);
     window.fetch = function (url, init) {
       var u = String(url || "");
       if (u.indexOf("/api/") !== 0) return realFetch(url, init);
       var corpo;
       if (u.indexOf("/api/state") === 0) corpo = mem;
+      else if (u.indexOf("/api/chat") === 0) {
+        if (init && init.method === "POST") { var bd = {}; try { bd = JSON.parse(init.body); } catch (e) {} var nm = { id: "dm" + Date.now(), de: "aluno", txt: String(bd.txt || ""), ts: Date.now() }; if (bd.ref) nm.ref = bd.ref; if (bd.tipo) nm.tipo = bd.tipo; demoChat.push(nm); corpo = { ok: true, msg: nm }; }
+        else corpo = u.indexOf("contar=1") > 0 ? { naoLidas: 1 } : { msgs: demoChat };
+      }
+      else if (u.indexOf("/api/mes") === 0) corpo = { ok: true, texto: "Ana, que mês! Você treinou com constância e já está colhendo resultado nas cargas. No mês que vem, bora manter 3 treinos por semana e buscar o próximo recorde 💪 (exemplo: no app de verdade, este texto é escrito pela IA com os seus números)" };
       else if (u.indexOf("/api/feed") === 0 || u.indexOf("/api/comunidade") === 0 || u.indexOf("/api/turma") === 0) corpo = { posts: [], turma: null, ok: true };
       else corpo = { ok: true, version: mem.version };
       return Promise.resolve(new Response(JSON.stringify(corpo), { status: 200, headers: { "Content-Type": "application/json" } }));

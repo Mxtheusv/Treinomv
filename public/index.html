@@ -620,6 +620,12 @@
   /* Sugestão de carga dentro do cartão do aluno: usa os tokens do app do aluno (tema escuro). */
   .sa-ex-card .ex-load-note { margin: 8px 0 0; font-size: 13px; color: var(--sa-text-muted); }
   .sa-ex-card .ex-load-note strong { color: var(--sa-text); }
+  .guia-erros { margin: 4px 0 10px; padding-left: 20px; }
+  .guia-erros li { margin: 3px 0; line-height: 1.4; }
+  .guia-pv { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(56,211,159,.45); background: rgba(56,211,159,.08); font-size: 13.5px; line-height: 1.45; color: var(--sa-text-muted); }
+  .guia-pv-t { font-weight: 800; color: var(--sa-text); margin-bottom: 6px; font-size: 14.5px; }
+  .guia-pv ul { margin: 0; padding-left: 18px; } .guia-pv li { margin: 3px 0; } .guia-pv b { color: var(--sa-text); }
+  .guia-pv-b { margin-top: 8px; border: 0; background: transparent; color: #38d39f; font: 700 13.5px/1.2 "Barlow", sans-serif; padding: 4px 0; cursor: pointer; }
   .ch-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); display: flex; justify-content: center; align-items: stretch; }
   .ch-box { width: min(560px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--sa-bg, #0b1020); color: var(--sa-text, #eef2ff); padding-top: env(safe-area-inset-top, 0); padding-bottom: env(safe-area-inset-bottom, 0); }
   .ch-top { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); }
@@ -4660,6 +4666,121 @@ function startApp() {
     return "";
   }
 
+  // ---------- Guia para quem faz o exercício pela primeira vez ----------
+  // Complementa o "Como fazer" (que continua vindo do Acervo): ajuste do aparelho, onde sentir e os erros
+  // mais comuns. Casa pelo nome sem acento, do mais específico para o mais geral. Sem padrão específico,
+  // cai no guia do grupo muscular (primeira palavra do nome).
+  var GUIA_PADRAO = [
+    [/panturrilha|gemeos|soleo/, { sinta: "Panturrilha.", erros: ["Movimento curto, sem descer o calcanhar", "Quicar embaixo", "Dobrar os joelhos para ajudar"] }],
+    [/^triceps supino/, { sinta: "Tríceps e peito.", erros: ["Cotovelos abrindo para os lados", "Descer rápido, sem controlar"] }],
+    [/entre as pernas|pull.?through/, { aj: "De costas para a polia baixa, corda passando entre as pernas.", sinta: "Glúteos e posterior de coxa.", erros: ["Puxar com os braços", "Agachar em vez de levar o quadril para trás"] }],
+    [/remada alta/, { sinta: "Ombros e trapézio.", erros: ["Subir os cotovelos acima da linha dos ombros", "Pegada muito fechada (força o ombro)"] }],
+    [/nordica/, { sinta: "Posterior de coxa.", erros: ["Dobrar o quadril", "Cair de uma vez, sem frear"] }],
+    // ---- peito ----
+    [/flexao de braco|flexoes|push.?up/, { sinta: "Peito, tríceps e abdômen firme.", erros: ["Quadril caindo (lombar afundando)", "Descer só a cabeça, sem o peito chegar perto do chão", "Cotovelos totalmente abertos"] }],
+    [/supino.*inclinad.*(maquina|articulad)|(maquina|articulad).*supino.*inclinad/, { aj: "Banco com as pegadas na altura do meio do peito, um pouco abaixo dos ombros.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Tirar as costas do encosto para empurrar", "Esticar os cotovelos com tranco no final", "Ombros subindo em direção às orelhas"] }],
+    [/supino.*(maquina|articulad)|(maquina|articulad).*supino|chest press/, { aj: "Banco com as pegadas na altura do meio do peito. Costas inteiras no encosto.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Tirar as costas do encosto para empurrar", "Esticar os cotovelos com tranco no final", "Voltar rápido, sem controlar a descida"] }],
+    [/supino.*(inclinad.*halter|halter.*inclinad)/, { aj: "Banco inclinado entre 30° e 45°. Sente com os halteres apoiados nas coxas e deite levando-os junto ao peito.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Banco inclinado demais (vira exercício de ombro)", "Bater um halter no outro no alto", "Descer pouco, sem alongar o peito"] }],
+    [/supino.*inclinad/, { aj: "Banco inclinado entre 30° e 45°, olhos embaixo da barra.", sinta: "Parte de cima do peito e frente dos ombros.", erros: ["Barra descendo no pescoço em vez da parte alta do peito", "Tirar o quadril do banco", "Cotovelos totalmente abertos, a 90° do corpo"] }],
+    [/supino.*declinad/, { aj: "Pés presos no apoio e olhos embaixo da barra.", sinta: "Parte de baixo do peito.", erros: ["Barra descendo no pescoço", "Quicar a barra no peito", "Soltar os pés do apoio"] }],
+    [/supino.*halter|halter.*supino/, { aj: "Sente com os halteres nas coxas, deite levando-os junto ao peito e só então empurre para cima.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Bater um halter no outro no alto", "Cotovelos totalmente abertos, a 90° do corpo", "Descer pouco, sem alongar o peito"] }],
+    [/supino/, { aj: "Deite com os olhos embaixo da barra. Pés firmes no chão, escápulas juntas e apoiadas no banco. Pegada um pouco mais larga que os ombros.", sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Quicar a barra no peito", "Tirar o quadril do banco", "Cotovelos totalmente abertos, a 90° do corpo (força o ombro)"] }],
+    [/crucifixo invers|crucifixo invertid|voador invertid|reverse fly|posterior de ombro/, { aj: "Na máquina, peito no apoio e pegadas na altura dos ombros.", sinta: "Parte de trás dos ombros.", erros: ["Puxar com as costas, juntando as escápulas", "Dobrar e esticar o cotovelo"] }],
+    [/crucifixo|peck deck|voador|fly/, { aj: "Na máquina, banco com as pegadas na altura do peito. Cotovelos levemente dobrados o tempo todo.", sinta: "Peito, principalmente perto das axilas no alongamento.", erros: ["Dobrar e esticar o cotovelo (vira supino)", "Abrir demais e forçar o ombro", "Bater as pegadas na frente com tranco"] }],
+    // ---- costas ----
+    [/puxada.*(fechad|triangulo|neutr)/, { aj: "Coxas presas embaixo do apoio. Pegada triângulo ou fechada.", sinta: "Costas (dorsais), na lateral do tronco, e bíceps.", erros: ["Jogar o tronco para trás para puxar", "Puxar só com os braços, sem descer os ombros", "Soltar a barra rápido na volta"] }],
+    [/puxada|pulldown|pull.?down/, { aj: "Coxas presas embaixo do apoio. Pegada um pouco mais larga que os ombros.", sinta: "Costas (dorsais), na lateral do tronco.", erros: ["Puxar a barra atrás da nuca", "Jogar o tronco para trás para puxar", "Subir os ombros perto das orelhas"] }],
+    [/barra fixa|pull.?up|chin.?up/, { sinta: "Costas (dorsais) e bíceps.", erros: ["Balançar o corpo para subir", "Subir só até a metade", "Soltar de uma vez na descida"] }],
+    [/serrote|remada.*unilateral|remada.*(baixa )?com halter|remada.*halter/, { aj: "Joelho e mão do mesmo lado apoiados no banco, coluna reta, paralela ao chão.", sinta: "Costas, entre a escápula e a lateral do tronco.", erros: ["Girar o tronco para subir o halter", "Puxar com o braço, cotovelo longe do corpo", "Arredondar a coluna"] }],
+    [/remada.*(baixa|sentad|polia|cabo)|remada.*triangulo/, { aj: "Pés apoiados, joelhos levemente dobrados, coluna reta.", sinta: "Meio das costas e atrás dos ombros.", erros: ["Balançar o tronco para frente e para trás", "Arredondar a coluna na volta", "Puxar com o pescoço tenso e os ombros subindo"] }],
+    [/remada.*curvad|curvad.*remada|remada.*barra/, { aj: "Joelhos levemente dobrados, quadril para trás, tronco inclinado à frente com a coluna reta.", sinta: "Meio das costas e lombar firme.", erros: ["Arredondar a coluna", "Levantar o tronco a cada repetição", "Usar impulso das pernas"] }],
+    [/remada.*(maquina|articulad)|(maquina|articulad).*remada/, { aj: "Peito apoiado na almofada, pegadas na altura do peito.", sinta: "Meio das costas e atrás dos ombros.", erros: ["Tirar o peito do apoio", "Encurtar o movimento", "Subir os ombros"] }],
+    [/face pull/, { aj: "Polia na altura do rosto, corda.", sinta: "Parte de trás dos ombros e meio das costas.", erros: ["Puxar para o peito em vez do rosto", "Inclinar o tronco para trás", "Cotovelos baixos"] }],
+    [/pull.?over/, { sinta: "Dorsais e peito.", erros: ["Dobrar muito os cotovelos", "Arquear a lombar no alongamento"] }],
+    [/(^|[^-])hiperextensao|extensao lombar|banco romano/, { aj: "Apoio na altura do quadril, para o tronco dobrar livre.", sinta: "Lombar, glúteos e posterior de coxa.", erros: ["Subir além da linha do corpo, arqueando a lombar", "Fazer rápido, com tranco"] }],
+    // ---- ombro ----
+    [/desenvolvimento.*(maquina|articulad)|(maquina|articulad).*desenvolvimento/, { aj: "Banco com as pegadas na altura dos ombros.", sinta: "Ombros, com ajuda do tríceps.", erros: ["Arquear a lombar para empurrar", "Esticar os cotovelos com tranco"] }],
+    [/desenvolvimento|militar|arnold|press de ombro/, { aj: "Sentado com as costas apoiadas, ou em pé com abdômen e glúteos firmes.", sinta: "Ombros, com ajuda do tríceps.", erros: ["Arquear a lombar para empurrar", "Descer pouco (só até a testa)", "Bater os halteres no alto"] }],
+    [/elevacao.*lateral/, { sinta: "Lateral dos ombros.", erros: ["Subir acima da linha dos ombros", "Balançar o corpo para jogar o peso", "Subir os ombros perto das orelhas"] }],
+    [/elevacao.*frontal/, { sinta: "Frente dos ombros.", erros: ["Balançar o tronco", "Subir acima da linha dos olhos"] }],
+    [/encolhimento/, { sinta: "Trapézio (entre o pescoço e o ombro).", erros: ["Girar os ombros", "Dobrar os cotovelos para ajudar"] }],
+    // ---- braços ----
+    [/rosca.*scott/, { aj: "Banco com a axila encostada no topo do apoio, braços inteiros sobre a almofada.", sinta: "Bíceps.", erros: ["Tirar os cotovelos do apoio", "Esticar o cotovelo com tranco no final", "Descer pela metade"] }],
+    [/rosca.*martelo/, { sinta: "Bíceps e antebraço (lado do polegar).", erros: ["Balançar o corpo", "Cotovelos indo para frente"] }],
+    [/rosca.*concentrad/, { sinta: "Bíceps.", erros: ["Mexer o ombro junto", "Encurtar a descida"] }],
+    [/^biceps|rosca (direta|alternad)/, { sinta: "Bíceps (frente do braço).", erros: ["Balançar o tronco para subir o peso", "Cotovelos indo para frente", "Descer pela metade"] }],
+    [/frances/, { aj: "Cotovelos apontando para frente, perto da cabeça.", sinta: "Tríceps (atrás do braço), principalmente na parte de cima.", erros: ["Abrir os cotovelos para os lados", "Mexer o ombro junto", "Descer pouco"] }],
+    [/testa/, { sinta: "Tríceps.", erros: ["Cotovelos abrindo", "Levar o peso para trás da cabeça mexendo os ombros"] }],
+    [/mergulho|paralela|dips/, { sinta: "Tríceps, peito e frente dos ombros.", erros: ["Descer além do confortável para o ombro", "Ombros subindo perto das orelhas"] }],
+    [/triceps.*(corda|barra|polia|cabo|pulley)|pulley|triceps rosca/, { aj: "Polia alta, de frente para o aparelho, cotovelos colados ao corpo.", sinta: "Tríceps (atrás do braço).", erros: ["Cotovelos saindo do lado do corpo", "Inclinar o tronco e usar o peso do corpo", "Subir a barra além do peito, soltando a tensão"] }],
+    [/triceps/, { sinta: "Tríceps (atrás do braço).", erros: ["Cotovelos se mexendo", "Encurtar o movimento"] }],
+    // ---- pernas ----
+    [/leg press/, { aj: "Costas e quadril inteiros no encosto. Pés na plataforma na largura dos ombros. Destrave a trava de segurança só depois de posicionado.", sinta: "Coxas (frente) e glúteos.", erros: ["Travar os joelhos lá em cima", "Descer tanto que o quadril sai do banco", "Joelhos caindo para dentro"] }],
+    [/hack/, { aj: "Costas apoiadas, pés no meio da plataforma, na largura dos ombros.", sinta: "Coxas (frente) e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo da plataforma", "Travar os joelhos lá em cima"] }],
+    [/smith/, { aj: "Barra apoiada no trapézio, pés um pouco à frente da linha da barra.", sinta: "Coxas e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão", "Descer pouco"] }],
+    [/bulgaro/, { aj: "Pé de trás apoiado no banco, pé da frente longe o bastante para o joelho não passar muito da ponta do pé.", sinta: "Coxa e glúteo da perna da frente.", erros: ["Empurrar com a perna de trás", "Joelho da frente caindo para dentro", "Tronco muito inclinado à frente sem querer"] }],
+    [/afundo|avanco|passada|lunge/, { sinta: "Coxas e glúteos.", erros: ["Joelho da frente caindo para dentro", "Passo curto demais (joelho passa muito do pé)", "Tronco caindo para frente"] }],
+    [/terra|deadlift|levantamento terra/, { aj: "Barra sobre o meio do pé, canelas perto da barra, coluna reta antes de puxar.", sinta: "Glúteos, posterior de coxa, costas e coxas.", erros: ["Arredondar a coluna", "Puxar com tranco", "Barra longe do corpo"] }],
+    [/stiff|terra romeno|rdl/, { aj: "Pés na largura do quadril, joelhos levemente dobrados e parados.", sinta: "Posterior de coxa e glúteos (alongando).", erros: ["Arredondar a coluna", "Dobrar muito os joelhos (vira agachamento)", "Barra longe das pernas"] }],
+    [/agachamento|squat|goblet/, { aj: "Pés na largura dos ombros, pontas um pouco para fora. Se for com barra, ela fica apoiada no trapézio, não no pescoço.", sinta: "Coxas (frente) e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão", "Arredondar a lombar no fundo"] }],
+    [/extensora|extensao de joelho|coxa.*extensao/, { aj: "Joelho alinhado com o eixo da máquina (o ponto que gira). Rolo apoiado logo acima do tornozelo.", sinta: "Coxa (frente).", erros: ["Chutar o peso com tranco", "Tirar o quadril do banco", "Descer rápido, sem controlar"] }],
+    [/flexora|flexao de joelho|leg curl|posterior.*flexao/, { aj: "Joelho alinhado com o eixo da máquina. Rolo apoiado logo acima do calcanhar.", sinta: "Posterior de coxa (atrás da coxa).", erros: ["Tirar o quadril do banco para puxar", "Voltar rápido, sem controlar", "Encurtar o movimento"] }],
+    [/hip thrust|elevacao pelvica|elevacao de quadril|ponte/, { aj: "Parte de cima das costas apoiada no banco, pés na largura do quadril e canelas verticais no topo.", sinta: "Glúteos.", erros: ["Arquear a lombar em vez de subir com o quadril", "Pés longe demais (sente mais o posterior)", "Não segurar 1 segundo no topo"] }],
+    [/abdutora|abducao/, { aj: "Costas no encosto, almofadas do lado de fora dos joelhos.", sinta: "Glúteos, na lateral do quadril.", erros: ["Voltar rápido, deixando o peso bater", "Tirar o quadril do banco"] }],
+    [/adutora|aducao/, { aj: "Costas no encosto, almofadas do lado de dentro dos joelhos. Comece com pouca abertura.", sinta: "Parte de dentro das coxas.", erros: ["Abrir demais logo de início", "Voltar rápido, sem controlar"] }],
+    // ---- core ----
+    [/prancha lateral/, { sinta: "Abdômen (lateral) e glúteos.", erros: ["Quadril caindo", "Corpo girando para frente"] }],
+    [/prancha/, { sinta: "Abdômen inteiro, firme.", erros: ["Quadril caindo (lombar afundando)", "Quadril alto demais", "Prender a respiração"] }],
+    [/abdominal|crunch|infra|elevacao de pernas/, { sinta: "Abdômen.", erros: ["Puxar o pescoço com as mãos", "Usar impulso", "Lombar saindo do chão"] }]
+  ];
+  var GUIA_GRUPO = {
+    peito: { sinta: "Peito, com ajuda dos ombros e do tríceps.", erros: ["Usar impulso", "Encurtar o movimento"] },
+    costas: { sinta: "Costas.", erros: ["Puxar só com os braços", "Arredondar a coluna"] },
+    ombro: { sinta: "Ombros.", erros: ["Arquear a lombar", "Balançar o corpo"] },
+    biceps: { sinta: "Bíceps.", erros: ["Balançar o tronco", "Cotovelos se mexendo"] },
+    triceps: { sinta: "Tríceps.", erros: ["Cotovelos se mexendo", "Encurtar o movimento"] },
+    coxa: { sinta: "Coxas e glúteos.", erros: ["Joelhos caindo para dentro", "Calcanhar saindo do chão"] },
+    posterior: { sinta: "Posterior de coxa e glúteos.", erros: ["Arredondar a coluna", "Voltar rápido, sem controlar"] },
+    gluteo: { sinta: "Glúteos.", erros: ["Arquear a lombar", "Fazer rápido, sem segurar no fim"] },
+    panturrilha: { sinta: "Panturrilha.", erros: ["Movimento curto", "Quicar embaixo"] },
+    abdomen: { sinta: "Abdômen.", erros: ["Prender a respiração", "Usar impulso"] }
+  };
+  function guiaDe(nome) {
+    var n = execNorm(nome);
+    if (!n || /^mobilidade|alongamento|liberacao/.test(n)) return null;
+    for (var i = 0; i < GUIA_PADRAO.length; i++) if (GUIA_PADRAO[i][0].test(n)) return GUIA_PADRAO[i][1];
+    var g = n.split(" ")[0];
+    return GUIA_GRUPO[g] || null;
+  }
+  // Respiração e carga inicial: regras gerais, iguais para todo exercício de força.
+  var GUIA_RESP = "Solte o ar na parte de força (empurrar, puxar, subir) e puxe o ar na volta, sem prender a respiração.";
+  var GUIA_CARGA = "Comece leve: escolha uma carga em que, na última série, ainda daria para fazer 3 ou 4 repetições. Na próxima vez o app sugere quanto subir.";
+  function guiaSecoesHtml(nome) {
+    var g = guiaDe(nome); if (!g) return "";
+    return (g.aj ? '<div class="exec-label">POSIÇÃO E AJUSTE</div><p class="exec-text">' + escapeHtml(g.aj) + '</p>' : '') +
+      '<div class="exec-label">ONDE SENTIR</div><p class="exec-text">' + escapeHtml(g.sinta) + '</p>' +
+      '<div class="exec-label">ERROS COMUNS</div><ul class="guia-erros">' + g.erros.map(function (e) { return '<li>' + escapeHtml(e) + '</li>'; }).join("") + '</ul>' +
+      '<div class="exec-label">RESPIRAÇÃO</div><p class="exec-text">' + escapeHtml(GUIA_RESP) + '</p>' +
+      '<div class="exec-label">PRIMEIRA VEZ?</div><p class="exec-text">' + escapeHtml(GUIA_CARGA) + '</p>';
+  }
+  // O aluno nunca registrou carga nem marcou série desse exercício.
+  function exPrimeiraVez(s, nome) {
+    var k = normNome(nome); if (!k || !s) return false;
+    return !(s.sessoes || []).some(function (ses) {
+      return (ses.cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; }) || (ses.seriesPorEx || []).some(function (x) { return normNome(x.exercicio) === k; });
+    });
+  }
+  function guiaPrimeiraVezHtml(s, ex, equip) {
+    if (!ex || !ex.nome || !exPrimeiraVez(s, ex.nome)) return "";
+    var g = guiaDe(ex.nome); if (!g) return "";
+    return '<div class="guia-pv"><div class="guia-pv-t">👋 Primeira vez neste exercício?</div><ul>' +
+      (g.aj ? '<li><b>Posição:</b> ' + escapeHtml(g.aj) + '</li>' : '') +
+      '<li><b>Sinta em:</b> ' + escapeHtml(g.sinta) + '</li>' +
+      '<li><b>Evite:</b> ' + escapeHtml(g.erros[0].charAt(0).toLowerCase() + g.erros[0].slice(1)) + '.</li>' +
+      '<li><b>Carga:</b> comece leve, deixando sobrar 3 ou 4 repetições.</li></ul>' +
+      '<button type="button" class="guia-pv-b" data-info="' + escapeAttr(ex.nome) + '" data-info-equip="' + escapeAttr(equip || "") + '">Ver o passo a passo completo →</button></div>';
+  }
+
   // ---------- Animação de referência (provisória) ----------
   // Enquanto o Matheus não grava o vídeo de um exercício, o app mostra uma animação curta de
   // referência (arquivos em /exercicios-ref/, vindos do repositório público omercotkd/exercises-gifs,
@@ -5882,7 +6003,8 @@ function startApp() {
       (provisorio ? '<p class="video-prov">🌐 Vídeo de referência da internet. Em breve, o vídeo do Matheus.</p>' : '') +
       (execTxt ? '<div class="exec-label">COMO FAZER</div>' : '') +
       (mi ? '<p class="mob-prog-line">Nível ' + mi.nivel + ' de ' + mi.niveis + ' · ' + escapeHtml(mi.serie) + '</p>' : '') +
-      (execTxt ? '<p class="exec-text">' + escapeHtml(execTxt) + '</p>' : '<p class="exec-text" style="font-style:italic;color:var(--ink-soft)">Sem instruções cadastradas.</p>') +
+      (execTxt ? '<p class="exec-text">' + escapeHtml(execTxt) + '</p>' : (guiaDe(ex.nome) ? '' : '<p class="exec-text" style="font-style:italic;color:var(--ink-soft)">Sem instruções cadastradas.</p>')) +
+      (mi ? '' : guiaSecoesHtml(ex.nome)) +
       '</div>';
     document.getElementById("detailOverlay").hidden = false;
     document.getElementById("detailClose").addEventListener("click", closeInfo);
@@ -12721,7 +12843,7 @@ function startApp() {
           var catForVideo = findCatalog(ex.nome);
           var hasVideoClip = !!(catForVideo && videoDe(catForVideo));
           var videoEhRef = hasVideoClip && !(catForVideo.video || "").trim();
-          var temComoFazer = !!(catForVideo && (catForVideo.exec || mobInfo(catForVideo) || execPadrao(catForVideo.nome)));
+          var temComoFazer = !!(catForVideo && (catForVideo.exec || mobInfo(catForVideo) || execPadrao(catForVideo.nome) || guiaDe(catForVideo.nome)));
           var infoHtml = hasVideoClip || temComoFazer ? "" : infoBtnHtml(ex);
           var videoBtnHtml = (hasVideoClip ?
             '<button type="button" class="sa-video-btn" data-info="' + escapeAttr(ex.nome) + '" data-info-equip="' + escapeAttr(effectiveEquip(ex)) + '"><span class="sa-video-play">▶</span> ' + (videoEhRef ? "Ver animação de como fazer" : "Ver vídeo de como fazer") + '</button>' :
@@ -12775,6 +12897,7 @@ function startApp() {
             (ex.tecnica && tecInfo(ex.tecnica) ? '<div class="sa-tec"><div class="sa-tec-l"><span class="sa-tec-t">⚡ ' + escapeHtml(tecInfo(ex.tecnica).nome.toUpperCase()) + '</span>' +
               ((ex.tecnicaDet || tecInfo(ex.tecnica).det) ? '<span class="sa-tec-d">' + escapeHtml(ex.tecnicaDet || tecInfo(ex.tecnica).det) + '</span>' : '') + '</div>' +
               '<button type="button" class="sa-tec-btn" data-tec="' + ex.tecnica + '" data-tec-det="' + escapeAttr(ex.tecnicaDet || "") + '">Como fazer</button></div>' : '') +
+            guiaPrimeiraVezHtml(s, ex, effectiveEquip(ex)) +
             videoBtnHtml +
             saExStatsHtml(ex, data.isComp, linksToNext) +
             (setCount && tecDropN(ex) && !data.isComp ? '<div class="sa-drop-leg">↓ cada queda: tire ~' + escapeHtml(String(tecNum(tecCfg(ex).pct, 20))) + '% da carga e continue, sem descansar</div>' : '') +

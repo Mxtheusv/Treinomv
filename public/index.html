@@ -14394,7 +14394,7 @@ function startApp() {
         '<div class="xp-box"><div class="xp-top"><span class="sa-mood-label">XP GANHO HOJE</span><span class="xp-ganho">+<b id="xpConta">0</b> XP</span></div>' +
         e.partes.map(function (p) { return '<div class="xp-regra xp-parte"><span>' + escapeHtml(p[0]) + '</span><b>+' + p[1] + '</b></div>'; }).join("") +
         '<div class="xp-sep"></div>' +
-        '<div class="xp-faixa"><span>' + escapeHtml(XP_NIVEIS[antesNv - 1][1]) + (XP_NIVEIS[antesNv] ? ' → ' + escapeHtml(XP_NIVEIS[antesNv][1]) : '') + '</span><span id="xpTot">' + xpFmt(antesTotal) + (XP_NIVEIS[antesNv] ? ' / ' + xpFmt(XP_NIVEIS[antesNv][0]) : '') + '</span></div>' +
+        '<div class="xp-faixa"><span id="xpFxNome">' + escapeHtml(XP_NIVEIS[antesNv - 1][1]) + (XP_NIVEIS[antesNv] ? ' → ' + escapeHtml(XP_NIVEIS[antesNv][1]) : '') + '</span><span id="xpTot">' + xpFmt(antesTotal) + (XP_NIVEIS[antesNv] ? ' / ' + xpFmt(XP_NIVEIS[antesNv][0]) : '') + '</span></div>' +
         '<div class="xp-barra"><i id="xpBar" style="width:' + pctDe(antesTotal) + '%"></i></div>' +
         '<div class="xp-subiu" id="xpSubiu" hidden><div class="xp-hex"><span>' + agora.nivel + '</span></div><div><b>Você subiu de nível!</b><br>Nível ' + agora.nivel + ' · ' + escapeHtml(agora.nome) + (alvoProx ? '. Próximo: ' + escapeHtml(alvoProx[1]) + ' em ' + xpFmt(alvoProx[0]) + ' XP.' : '.') + '</div></div>' +
         '</div>' +
@@ -14404,13 +14404,17 @@ function startApp() {
       var fecha = function () { ov.remove(); fim(); };
       document.getElementById("xpCont").onclick = fecha;
       var t0 = null, dur = reduz ? 1 : 1100;
-      var passo = function (t) {
+      var passo = function () {
         if (!document.getElementById("xpOv")) return;
+        var t = Date.now();
         if (t0 === null) t0 = t;
         var k = Math.min(1, (t - t0) / dur), v = Math.round(e.pts * (1 - Math.pow(1 - k, 3)));
         document.getElementById("xpConta").textContent = v;
         var tot = antesTotal + v, nv = xpNivelDe(tot);
-        document.getElementById("xpTot").textContent = xpFmt(tot) + (XP_NIVEIS[nv] ? " / " + xpFmt(XP_NIVEIS[nv][0]) : "");
+        // Enquanto a barra enche, o texto fica no nível antigo; ao subir, troca para a faixa nova junto com a barra.
+        var nvTxt = k < 1 ? antesNv : nv;
+        document.getElementById("xpTot").textContent = xpFmt(tot) + (XP_NIVEIS[nvTxt] ? " / " + xpFmt(XP_NIVEIS[nvTxt][0]) : "");
+        document.getElementById("xpFxNome").textContent = XP_NIVEIS[nvTxt - 1][1] + (XP_NIVEIS[nvTxt] ? " → " + XP_NIVEIS[nvTxt][1] : "");
         document.getElementById("xpBar").style.width = (nv > antesNv ? 100 : pctDe(tot)) + "%";
         if (k < 1) requestAnimationFrame(passo);
         else {

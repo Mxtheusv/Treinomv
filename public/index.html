@@ -4795,15 +4795,30 @@ function startApp() {
       '<div class="exec-label">RESPIRAÇÃO</div><p class="exec-text">' + escapeHtml(GUIA_RESP) + '</p>' +
       '<div class="exec-label">PRIMEIRA VEZ?</div><p class="exec-text">' + escapeHtml(GUIA_CARGA) + '</p>';
   }
-  // O aluno nunca registrou carga nem marcou série desse exercício.
-  function exPrimeiraVez(s, nome) {
-    var k = normNome(nome); if (!k || !s) return false;
+  // "Primeira vez" de verdade: o aluno não tem NENHUM sinal de já ter feito o exercício. Qualquer um destes
+  // conta como já fez: carga guardada no próprio exercício (inclusive a digitada pelo personal no plano ou no
+  // atendimento), qualquer registro nas sessões com esse nome (ignorando acento e ordem das palavras, para
+  // pegar nomes que mudaram), ou já ter feito antes o mesmo treino em que o exercício está.
+  function exChaveSolta(nome) { return foldAccents(String(nome || "")).toUpperCase().replace(/[^A-Z0-9 ]+/g, " ").split(/\s+/).filter(Boolean).sort().join(" "); }
+  function exPrimeiraVez(s, ex, treinoId) {
+    if (!s || !ex || !ex.nome) return false;
+    var cg = ex.cargas || {};
+    if (Object.keys(cg).some(function (k) { return String(cg[k] || "").trim(); }) || String(ex.carga || "").trim()) return false;
+    var k = exChaveSolta(ex.nome), hoje = todayISO();
     return !(s.sessoes || []).some(function (ses) {
-      return (ses.cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; }) || (ses.seriesPorEx || []).some(function (x) { return normNome(x.exercicio) === k; });
+      if (treinoId && ses.treinoId === treinoId && ses.date && ses.date < hoje) return true;
+      var tem = function (l, campo) { return (l || []).some(function (c) { return exChaveSolta(c[campo]) === k; }); };
+      return tem(ses.cargasLog, "exercicio") || tem(ses.seriesPorEx, "exercicio") || tem(ses.obsLog, "exercicio") || tem(ses.rirLog, "exercicio");
+    }) && !(s.plans || []).some(function (p) {
+      return (p.treinos || []).some(function (t) { return (t.blocos || []).some(function (b) { return (b.exercicios || []).some(function (e) {
+        if (e === ex || exChaveSolta(e.nome) !== k) return false;
+        var c2 = e.cargas || {}; return Object.keys(c2).some(function (q) { return String(c2[q] || "").trim(); });
+      }); }); });
     });
   }
-  function guiaPrimeiraVezHtml(s, ex, equip) {
-    if (!ex || !ex.nome || !exPrimeiraVez(s, ex.nome)) return "";
+  function guiaPrimeiraVezHtml(s, ex, equip, treinoId) {
+    // No atendimento presencial o personal está junto: não precisa do cartão.
+    if (!ex || !ex.nome || state.atendimento || !exPrimeiraVez(s, ex, treinoId)) return "";
     var g = guiaDe(ex.nome); if (!g) return "";
     return '<div class="guia-pv"><div class="guia-pv-t">👋 Primeira vez neste exercício?</div><ul>' +
       (g.aj ? '<li><b>Posição:</b> ' + escapeHtml(g.aj) + '</li>' : '') +
@@ -13051,7 +13066,7 @@ function startApp() {
             (ex.tecnica && tecInfo(ex.tecnica) ? '<div class="sa-tec"><div class="sa-tec-l"><span class="sa-tec-t">⚡ ' + escapeHtml(tecInfo(ex.tecnica).nome.toUpperCase()) + '</span>' +
               ((ex.tecnicaDet || tecInfo(ex.tecnica).det) ? '<span class="sa-tec-d">' + escapeHtml(ex.tecnicaDet || tecInfo(ex.tecnica).det) + '</span>' : '') + '</div>' +
               '<button type="button" class="sa-tec-btn" data-tec="' + ex.tecnica + '" data-tec-det="' + escapeAttr(ex.tecnicaDet || "") + '">Como fazer</button></div>' : '') +
-            guiaPrimeiraVezHtml(s, ex, effectiveEquip(ex)) +
+            guiaPrimeiraVezHtml(s, ex, effectiveEquip(ex), sess && sess.treinoId) +
             videoBtnHtml +
             saExStatsHtml(ex, data.isComp, linksToNext) +
             (setCount && tecDropN(ex) && !data.isComp ? '<div class="sa-drop-leg">↓ cada queda: tire ~' + escapeHtml(String(tecNum(tecCfg(ex).pct, 20))) + '% da carga e continue, sem descansar</div>' : '') +

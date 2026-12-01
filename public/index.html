@@ -626,6 +626,29 @@
   .guia-pv-t { font-weight: 800; color: var(--sa-text); margin-bottom: 6px; font-size: 14.5px; }
   .guia-pv ul { margin: 0; padding-left: 18px; } .guia-pv li { margin: 3px 0; } .guia-pv b { color: var(--sa-text); }
   .guia-pv-b { margin-top: 8px; border: 0; background: transparent; color: #38d39f; font: 700 13.5px/1.2 "Barlow", sans-serif; padding: 4px 0; cursor: pointer; }
+  .ft-painel { border-color: rgba(var(--sa-gold-rgb),.55); }
+  .ft-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .ft-n { color: var(--sa-accent); }
+  .ft-visto { border: 0; background: transparent; color: var(--sa-accent); font: 700 13px/1 "Barlow", sans-serif; cursor: pointer; padding: 6px 0; }
+  .ft-filtros { display: flex; gap: 6px; margin: 10px 0; flex-wrap: wrap; }
+  .ft-f { border: 1px solid var(--sa-border-soft); background: transparent; color: var(--sa-text-muted); border-radius: 999px; padding: 7px 12px; font: 700 12.5px/1 "Barlow", sans-serif; cursor: pointer; }
+  .ft-f.on { background: var(--sa-accent); border-color: var(--sa-accent); color: #1a1300; }
+  .ft-card { border: 1px solid var(--sa-border-soft); border-radius: 14px; padding: 12px; margin-top: 10px; background: rgba(0,0,0,.10); }
+  .ft-card.nova { border-color: rgba(var(--sa-gold-rgb),.7); background: rgba(var(--sa-gold-rgb),.07); }
+  .ft-top { display: flex; align-items: center; gap: 10px; }
+  .ft-quem { flex: 1; min-width: 0; } .ft-quem b { display: block; font-size: 15px; color: var(--sa-text); }
+  .ft-quem b i { font-style: normal; font-size: 10.5px; font-weight: 800; background: var(--sa-accent); color: #1a1300; border-radius: 999px; padding: 2px 7px; vertical-align: 2px; margin-left: 4px; }
+  .ft-quem span { display: block; font-size: 12.5px; color: var(--sa-text-muted); }
+  .ft-pse { text-align: center; font-size: 10px; font-weight: 800; letter-spacing: .08em; color: var(--sa-text-muted); border: 1px solid var(--sa-border-soft); border-radius: 10px; padding: 5px 9px; }
+  .ft-pse b { display: block; font: 800 22px/1 "Saira Condensed", sans-serif; color: var(--sa-teal); letter-spacing: 0; }
+  .ft-card.alto .ft-pse { border-color: rgba(248,113,113,.6); } .ft-card.alto .ft-pse b { color: #f87171; }
+  .ft-corpo { margin: 10px 0 0; display: grid; gap: 6px; font-size: 14px; line-height: 1.45; color: var(--sa-text-muted); }
+  .ft-corpo b { color: var(--sa-text); }
+  .ft-com { font-size: 15px; color: var(--sa-text); padding: 8px 10px; border-left: 3px solid var(--sa-accent); background: rgba(var(--sa-gold-rgb),.08); border-radius: 6px; }
+  .ft-vazio { font-style: italic; }
+  .ft-acoes { display: flex; gap: 8px; margin-top: 10px; }
+  .ft-acoes .sa-cta, .ft-acoes .sa-cta-ghost { width: auto; margin-top: 0; padding: 9px 14px; font-size: 14px; }
+  .ft-mais { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px dashed var(--sa-border-soft); background: transparent; color: var(--sa-text-muted); font: 700 13.5px/1 "Barlow", sans-serif; cursor: pointer; }
   .ch-ov { position: fixed; inset: 0; z-index: 9000; background: rgba(0,0,0,.55); display: flex; justify-content: center; align-items: stretch; }
   .ch-box { width: min(560px, 100%); height: 100%; display: flex; flex-direction: column; background: var(--sa-bg, #0b1020); color: var(--sa-text, #eef2ff); padding-top: env(safe-area-inset-top, 0); padding-bottom: env(safe-area-inset-bottom, 0); }
   .ch-top { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-bottom: 1px solid var(--sa-border-soft, rgba(140,165,225,.18)); }
@@ -7773,6 +7796,7 @@ function startApp() {
       trKpiHtml("sumido", sumidosCount, "Sem check-in há " + trLimiarDias() + "+ dias", "var(--sa-accent)") +
       trKpiHtml("semacesso", semAcessoCount, "Nunca entraram", "var(--sa-purple)") +
       '</div>' +
+      fimTreinoPainelHtml() +
       quadroAlertasHtml +
       leadsHtml +
       rosterSelBarraHtml() + '<div class="tr-search-row">' +
@@ -10681,6 +10705,78 @@ function startApp() {
   // ---------- Último treino do aluno (no topo da tela do aluno, só para o personal) ----------
   // Junta o que o aluno registrou na última sessão: PSE, comentário, observações por exercício,
   // repetições sobrando e cargas que subiram em relação ao melhor anterior.
+  // ---------- Respostas do fim do treino (painel do personal) ----------
+  // Tudo que o aluno respondeu ao terminar o treino nos últimos 7 dias, de todos os alunos, num lugar só:
+  // PSE, comentário, observações por exercício, repetições sobrando e cargas que subiram. "Novas" = depois
+  // da última vez que o personal marcou como vistas (guardado neste aparelho).
+  function fimVistoEm() { try { return parseInt(localStorage.getItem("fimTreinoVistoEm") || "0", 10) || 0; } catch (e) { return 0; } }
+  function fimTreinoItens() {
+    var out = [], limite = Date.now() - 7 * 864e5, studs = state.data.students || {};
+    Object.keys(studs).forEach(function (slug) {
+      var s = studs[slug]; if (!s) return;
+      var ss = (s.sessoes || []).filter(function (x) { return x && x.date && (x.ts || 0) >= limite && x.kind !== "comp"; }).sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
+      ss.forEach(function (u) {
+        var fb = (s.feedback || []).filter(function (f) { return f && f.date === u.date; }).slice(-1)[0];
+        var com = fb && String(fb.comment || "").trim();
+        var pse = (u.pse === null || u.pse === undefined || u.pse === "") ? (fb ? fb.rating : null) : u.pse;
+        var num = function (v) { var n = parseFloat(String(v || "").replace(",", ".")); return isNaN(n) ? 0 : n; };
+        var antes = {};
+        (s.sessoes || []).forEach(function (x) { if ((x.ts || 0) < (u.ts || 0)) (x.cargasLog || []).forEach(function (c) { var k = normNome(c.exercicio), v = num(c.valor); if (v > (antes[k] || 0)) antes[k] = v; }); });
+        var hoje = {};
+        (u.cargasLog || []).forEach(function (c) { var k = normNome(c.exercicio), v = num(c.valor); if (!hoje[k] || v > hoje[k].v) hoje[k] = { nome: c.exercicio, v: v }; });
+        var subiram = Object.keys(hoje).filter(function (k) { return antes[k] && hoje[k].v > antes[k]; }).map(function (k) { return feedNomeEx(hoje[k].nome) + " " + fmtKgNum(antes[k]) + " → " + fmtKgNum(hoje[k].v) + " kg"; });
+        out.push({ slug: slug, s: s, u: u, pse: pse, com: com || "", obs: u.obsLog || [], rir: u.rirLog || [], subiram: subiram,
+          temTexto: !!(com || (u.obsLog || []).length) });
+      });
+    });
+    return out.sort(function (a, b) { return (b.u.ts || 0) - (a.u.ts || 0); });
+  }
+  function fimTreinoPainelHtml() {
+    var itens = fimTreinoItens(); if (!itens.length) return "";
+    var visto = fimVistoEm(), novas = itens.filter(function (x) { return (x.u.ts || 0) > visto; }).length;
+    var soTexto = !!state.fimSoTexto, lista = soTexto ? itens.filter(function (x) { return x.temTexto; }) : itens;
+    var mostra = state.fimTodos ? lista : lista.slice(0, 4);
+    var quando = function (u) {
+      var d = Math.round((new Date(todayISO() + "T00:00:00") - new Date(u.date + "T00:00:00")) / 864e5);
+      var h = u.ts ? " · " + String(new Date(u.ts).getHours()).padStart(2, "0") + "h" + String(new Date(u.ts).getMinutes()).padStart(2, "0") : "";
+      return (d <= 0 ? "hoje" : d === 1 ? "ontem" : "há " + d + " dias") + h;
+    };
+    var card = function (x) {
+      var u = x.u, nova = (u.ts || 0) > visto;
+      var meta = [u.nome || "Treino", quando(u)];
+      if (u.duracaoSeg) meta.push(Math.max(1, Math.round(u.duracaoSeg / 60)) + " min");
+      if (u.kind !== "corrida" && u.seriesTotal) meta.push((u.seriesLogadas || 0) + "/" + u.seriesTotal + " séries");
+      if (u.kind === "corrida" && u.distanciaM) meta.push((u.distanciaM / 1000).toFixed(1).replace(".", ",") + " km");
+      var l = [];
+      if (x.com) l.push('<div class="ft-com">“' + escapeHtml(x.com) + '”</div>');
+      x.obs.forEach(function (o) { l.push('<div class="ft-l">📝 <b>' + escapeHtml(feedNomeEx(o.exercicio)) + ':</b> ' + escapeHtml(o.nota) + '</div>'); });
+      if (x.rir.length) l.push('<div class="ft-l">🔋 <b>Sobrou:</b> ' + x.rir.map(function (r) { return escapeHtml(feedNomeEx(r.exercicio)) + " " + escapeHtml(r.rir); }).join(" · ") + '</div>');
+      if (x.subiram.length) l.push('<div class="ft-l">📈 <b>Subiu:</b> ' + escapeHtml(x.subiram.slice(0, 3).join(" · ")) + '</div>');
+      if (!l.length) l.push('<div class="ft-l ft-vazio">Sem comentários, só a PSE.</div>');
+      return '<div class="ft-card' + (nova ? " nova" : "") + (x.pse >= 8 ? " alto" : "") + '">' +
+        '<div class="ft-top"><span class="sa-avatar" style="background:hsl(' + avatarHue(x.slug) + ',65%,45%)">' + escapeHtml(initialsOf(x.s.nome)) + '</span>' +
+        '<div class="ft-quem"><b>' + escapeHtml(x.s.nome || x.slug) + (nova ? ' <i>nova</i>' : '') + '</b><span>' + escapeHtml(meta.join(" · ")) + '</span></div>' +
+        (x.pse !== null && x.pse !== undefined ? '<div class="ft-pse" title="' + escapeAttr(pseLabel(x.pse)) + '">PSE<b>' + escapeHtml(String(x.pse)) + '</b></div>' : '') + '</div>' +
+        '<div class="ft-corpo">' + l.join("") + '</div>' +
+        '<div class="ft-acoes"><button type="button" class="sa-cta" data-chat-abrir="' + escapeAttr(x.slug) + '" data-chat-nome="' + escapeAttr(x.s.nome || x.slug) + '"' + (x.temTexto ? ' data-chat-ref="' + escapeAttr(String(u.nome || "Treino").slice(0, 80)) + '"' : '') + '>💬 Responder</button>' +
+        '<button type="button" class="sa-cta-ghost" data-open="' + escapeAttr(x.slug) + '">Abrir treino</button></div></div>';
+    };
+    return '<div class="tr-alert-panel ft-painel"><div class="ft-head"><div class="tr-alert-title"><span class="sa-dot"></span>RESPOSTAS DO FIM DO TREINO' + (novas ? ' · <span class="ft-n">' + novas + (novas === 1 ? ' nova' : ' novas') + '</span>' : '') + '</div>' +
+      (novas ? '<button type="button" class="ft-visto" data-fim-visto="1">✓ Marcar como vistas</button>' : '') + '</div>' +
+      '<div class="ft-filtros"><button type="button" class="ft-f' + (soTexto ? '' : ' on') + '" data-fim-filtro="todos">Todos (' + itens.length + ')</button><button type="button" class="ft-f' + (soTexto ? ' on' : '') + '" data-fim-filtro="texto">Com comentário (' + itens.filter(function (x) { return x.temTexto; }).length + ')</button></div>' +
+      (mostra.length ? mostra.map(card).join("") : '<p class="tr-roster-meta">Nenhum comentário nos últimos 7 dias.</p>') +
+      (lista.length > 4 ? '<button type="button" class="ft-mais" data-fim-mais="1">' + (state.fimTodos ? 'Mostrar menos' : 'Ver todas dos últimos 7 dias (' + lista.length + ')') + '</button>' : '') +
+      '</div>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-fim-visto],[data-fim-filtro],[data-fim-mais]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-fim-visto")) { try { localStorage.setItem("fimTreinoVistoEm", String(Date.now())); } catch (er) {} }
+    if (t.hasAttribute("data-fim-filtro")) state.fimSoTexto = t.getAttribute("data-fim-filtro") === "texto";
+    if (t.hasAttribute("data-fim-mais")) state.fimTodos = !state.fimTodos;
+    render();
+  });
+
   function ultimoTreinoCardHtml(s) {
     if (isStudentView() || !s) return "";
     var ss = (s.sessoes || []).filter(function (x) { return x && x.date; }).slice().sort(function (a, b) { return (a.ts || 0) - (b.ts || 0); });
@@ -14083,7 +14179,7 @@ function startApp() {
     CHAT.msgs.forEach(function (m) {
       var dia = chatDia(m.ts);
       if (dia !== diaAnt) { out += '<div class="ch-dia">' + dia + '</div>'; diaAnt = dia; }
-      var etiqueta = m.tipo === "treino" ? "📝 Comentário do treino" + (m.ref ? " · " + m.ref : "") : (m.ref ? "Sobre: " + feedNomeEx(m.ref) : "");
+      var etiqueta = m.tipo === "treino" ? (m.de === "aluno" ? "📝 Comentário do treino" + (m.ref ? " · " + m.ref : "") : "Sobre: " + (m.ref || "o treino")) : (m.ref ? "Sobre: " + feedNomeEx(m.ref) : "");
       out += '<div class="ch-msg ' + (chatSouEu(m) ? "eu" : "outro") + '">' + (etiqueta ? '<div class="ch-ref">' + escapeHtml(etiqueta) + '</div>' : '') +
         '<div class="ch-txt">' + escapeHtml(m.txt) + '</div><div class="ch-h">' + chatHora(m.ts) + '</div></div>';
     });
@@ -14123,7 +14219,7 @@ function startApp() {
     ov.innerHTML = '<div class="ch-box" role="dialog" aria-label="Conversa">' +
       '<div class="ch-top"><button type="button" class="ch-x" id="chX" aria-label="Fechar">←</button><div class="ch-tit"><b>' + escapeHtml(titulo) + '</b><span>' + (isTrainerRole() && !state.trainerPreview ? "aluno" : "seu personal") + '</span></div></div>' +
       '<div class="ch-lista" id="chLista"><div class="ch-vazio">Carregando…</div></div>' +
-      '<form class="ch-form" id="chForm">' + (CHAT.ctx && CHAT.ctx.ref ? '<div class="ch-ctx" id="chCtx">Sobre: <b>' + escapeHtml(feedNomeEx(CHAT.ctx.ref)) + '</b><button type="button" id="chCtxX" aria-label="Tirar">✕</button></div>' : '') +
+      '<form class="ch-form" id="chForm">' + (CHAT.ctx && CHAT.ctx.ref ? '<div class="ch-ctx" id="chCtx">Sobre: <b>' + escapeHtml(CHAT.ctx.tipo === "treino" ? CHAT.ctx.ref : feedNomeEx(CHAT.ctx.ref)) + '</b><button type="button" id="chCtxX" aria-label="Tirar">✕</button></div>' : '') +
       '<div class="ch-linha"><textarea id="chTxt" rows="1" maxlength="1000" placeholder="' + (isTrainerRole() && !state.trainerPreview ? "Responder…" : "Escreva sua dúvida…") + '"></textarea><button type="submit" class="ch-env" id="chEnv" aria-label="Enviar">➤</button></div></form></div>';
     document.body.appendChild(ov);
     document.getElementById("chX").onclick = chatFechar;
@@ -14202,7 +14298,7 @@ function startApp() {
     if (t.hasAttribute("data-chat-lista")) { chatListaAbrir(); return; }
     if (t.hasAttribute("data-chat-ex")) { chatAbrir(state.slug, "Matheus", { tipo: "exercicio", ref: t.getAttribute("data-chat-ex") }); return; }
     var k = t.getAttribute("data-chat-abrir"); state.rosterOpenMenu = null;
-    chatAbrir(k, t.getAttribute("data-chat-nome") || ((state.data.students || {})[k] || {}).nome || k);
+    chatAbrir(k, t.getAttribute("data-chat-nome") || ((state.data.students || {})[k] || {}).nome || k, t.getAttribute("data-chat-ref") ? { tipo: "treino", ref: t.getAttribute("data-chat-ref") } : null);
   });
 
   // ---------- "Seu mês em números" ----------

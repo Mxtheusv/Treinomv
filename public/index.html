@@ -626,6 +626,15 @@
   .guia-pv-t { font-weight: 800; color: var(--sa-text); margin-bottom: 6px; font-size: 14.5px; }
   .guia-pv ul { margin: 0; padding-left: 18px; } .guia-pv li { margin: 3px 0; } .guia-pv b { color: var(--sa-text); }
   .guia-pv-b { margin-top: 8px; border: 0; background: transparent; color: #38d39f; font: 700 13.5px/1.2 "Barlow", sans-serif; padding: 4px 0; cursor: pointer; }
+  .rp-painel { border-color: rgba(56,211,159,.55); }
+  .rp-card { border: 1px solid rgba(56,211,159,.5); background: rgba(56,211,159,.06); border-radius: 14px; padding: 12px; margin-top: 10px; }
+  .rp-nota { text-align: center; } .rp-nota small { display: block; font-size: 10.5px; color: var(--sa-text-muted); }
+  .rp-est { font-size: 17px; color: var(--sa-accent); letter-spacing: 1px; } .rp-est span { color: var(--sa-border-soft); opacity: .6; }
+  .rp-nota.baixa .rp-est { color: #f87171; }
+  .rp-l { display: flex; gap: 8px; } .rp-l > span { flex: none; }
+  .rp-dor { color: #fca5a5; } .rp-dor b { color: #f87171; }
+  .rp-dest { font-size: 15px; color: var(--sa-text); }
+  .rp-ag { margin-top: 12px; } .rp-ag-t { font-size: 13px; font-weight: 700; color: var(--sa-text-muted); margin-bottom: 4px; }
   .ft-painel { border-color: rgba(var(--sa-gold-rgb),.55); }
   .ft-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
   .ft-n { color: var(--sa-accent); }
@@ -7796,6 +7805,7 @@ function startApp() {
       trKpiHtml("sumido", sumidosCount, "Sem check-in há " + trLimiarDias() + "+ dias", "var(--sa-accent)") +
       trKpiHtml("semacesso", semAcessoCount, "Nunca entraram", "var(--sa-purple)") +
       '</div>' +
+      reavPainelHtml() +
       fimTreinoPainelHtml() +
       quadroAlertasHtml +
       leadsHtml +
@@ -10705,6 +10715,54 @@ function startApp() {
   // ---------- Último treino do aluno (no topo da tela do aluno, só para o personal) ----------
   // Junta o que o aluno registrou na última sessão: PSE, comentário, observações por exercício,
   // repetições sobrando e cargas que subiram em relação ao melhor anterior.
+  // ---------- Reavaliações (fim do tempo do plano) no painel do personal ----------
+  // Respostas ainda não vistas aparecem inteiras, com o que mais importa em destaque (nota, dor, o que quer
+  // melhorar). "Aguardando" lista quem já tem a reavaliação liberada e ainda não respondeu.
+  function reavPainelHtml() {
+    var studs = state.data.students || {}, novas = [], aguardando = [];
+    Object.keys(studs).forEach(function (slug) {
+      var s = studs[slug]; if (!s) return;
+      var ult = reavUltima(s), plan = activePlan(s);
+      if (ult && ult.ts > (s.reavVistaTs || 0)) novas.push({ slug: slug, s: s, r: ult });
+      else if (reavLiberada(s, plan)) aguardando.push({ slug: slug, s: s, dias: reavPlanoDias(plan), pedida: !!s.reavaliacaoPedida });
+    });
+    if (!novas.length && !aguardando.length) return "";
+    novas.sort(function (a, b) { return b.r.ts - a.r.ts; });
+    var estrelas = function (n) { n = Math.max(0, Math.min(5, n || 0)); return "★★★★★".slice(0, n) + '<span>' + "★★★★★".slice(0, 5 - n) + '</span>'; };
+    var lin = function (ic, rot, v, cls) { return v ? '<div class="rp-l' + (cls ? " " + cls : "") + '"><span>' + ic + '</span><div><b>' + rot + ':</b> ' + escapeHtml(v) + '</div></div>' : ""; };
+    var card = function (x) {
+      var r = x.r;
+      return '<div class="rp-card"><div class="ft-top"><span class="sa-avatar" style="background:hsl(' + avatarHue(x.slug) + ',65%,45%)">' + escapeHtml(initialsOf(x.s.nome)) + '</span>' +
+        '<div class="ft-quem"><b>' + escapeHtml(x.s.nome || x.slug) + ' <i>nova</i></b><span>' + escapeHtml(formatDateBR(r.date)) + (r.planNome ? " · " + escapeHtml(r.planNome) : "") + '</span></div>' +
+        '<div class="rp-nota' + (r.nota <= 2 ? " baixa" : "") + '"><div class="rp-est">' + estrelas(r.nota) + '</div><small>nota do mês</small></div></div>' +
+        '<div class="ft-corpo">' +
+        lin("⚠️", "Dor / desconforto", r.dor, "rp-dor") +
+        lin("🎯", "Quer melhorar", r.melhorar, "rp-dest") +
+        lin("✅", "Melhorou", (r.melhorou || []).join(", ")) +
+        lin("📅", "Treinou por semana", r.dias ? r.dias + "x" : "") +
+        lin("👍", "Gostou / não gostou", r.gostou) +
+        lin("🔄", "Rotina / objetivo", r.rotina) +
+        lin("⚖️", "Peso", r.peso ? r.peso + " kg" : "") + '</div>' +
+        '<div class="ft-acoes"><button type="button" class="sa-cta" data-reav-montar="' + escapeAttr(x.slug) + '">📝 Montar próximo treino</button>' +
+        '<button type="button" class="sa-cta-ghost" data-chat-abrir="' + escapeAttr(x.slug) + '" data-chat-nome="' + escapeAttr(x.s.nome || x.slug) + '" data-chat-ref="Reavaliação do mês">💬 Responder</button></div></div>';
+    };
+    return '<div class="tr-alert-panel rp-painel"><div class="tr-alert-title"><span class="sa-dot"></span>REAVALIAÇÕES DO FIM DO PLANO' + (novas.length ? ' · <span class="ft-n">' + novas.length + (novas.length === 1 ? ' nova' : ' novas') + '</span>' : '') + '</div>' +
+      novas.map(card).join("") +
+      (aguardando.length ? '<div class="rp-ag"><div class="rp-ag-t">⏳ Aguardando resposta (' + aguardando.length + ')</div><div class="tr-alert-chips">' + aguardando.map(function (x) {
+        return '<button type="button" class="tr-alert-chip" data-chat-abrir="' + escapeAttr(x.slug) + '" data-chat-nome="' + escapeAttr(x.s.nome || x.slug) + '" data-chat-ref="Reavaliação do mês">' +
+          '<span class="sa-avatar" style="background:hsl(' + avatarHue(x.slug) + ',65%,45%)">' + escapeHtml(initialsOf(x.s.nome)) + '</span>' +
+          '<span><span class="tr-alert-chip-name">' + escapeHtml(x.s.nome || x.slug) + '</span><br><span class="tr-alert-chip-sub">' + (x.pedida ? "você pediu" : "plano com " + x.dias + " dias") + ' · toque p/ lembrar</span></span></button>';
+      }).join("") + '</div></div>' : '') +
+      '</div>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-reav-montar]"); if (!t) return;
+    var slug = t.getAttribute("data-reav-montar"), s0 = (state.data.students || {})[slug]; if (!s0) return;
+    var u = reavUltima(s0); if (u) s0.reavVistaTs = u.ts;
+    scheduleSave();
+    goToStudent(slug); state.activeTab = "notas"; render(); window.scrollTo(0, 0);
+  });
+
   // ---------- Respostas do fim do treino (painel do personal) ----------
   // Tudo que o aluno respondeu ao terminar o treino nos últimos 7 dias, de todos os alunos, num lugar só:
   // PSE, comentário, observações por exercício, repetições sobrando e cargas que subiram. "Novas" = depois

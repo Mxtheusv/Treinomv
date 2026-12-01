@@ -456,6 +456,16 @@ async function avisoTreinoFinalizado(deps: Deps, now: number, slug: string, ante
     await avisa(deps, now, ["trainer"], nomeCurto(depois.nome) + " terminou o treino", limpaTexto(x.nome || "Treino", 50) + (x.duracaoSeg ? " · " + min + " min" : "") + pse, "treino-fim");
   } catch { /* nunca derruba o salvamento */ }
 }
+// Aluno respondeu a reavaliação do mês (fim do plano): avisa o personal.
+async function avisoReavaliacao(deps: Deps, now: number, antes: any, depois: any): Promise<void> {
+  try {
+    const ja = new Set((Array.isArray(antes?.reavaliacoes) ? antes.reavaliacoes : []).map((x: any) => x && x.id));
+    const nova = (Array.isArray(depois?.reavaliacoes) ? depois.reavaliacoes : []).filter((x: any) => x && x.id && !ja.has(x.id)).slice(-1)[0];
+    if (!nova) return;
+    const partes = [typeof nova.nota === "number" ? "Nota " + nova.nota + "/5" : "", nova.dor ? "relatou dor" : "", nova.melhorar ? "quer: " + nova.melhorar : ""].filter(Boolean);
+    await avisa(deps, now, ["trainer"], "📋 " + nomeCurto(depois.nome) + " respondeu a reavaliação", limpaTexto(partes.join(" · ") || "Veja as respostas no painel", 150), "reav");
+  } catch { /* nunca derruba o salvamento */ }
+}
 // Compara o banco antes/depois do salvamento do personal e avisa o aluno: nova meta ou treino atualizado.
 async function avisosDeCadastro(deps: Deps, now: number, antes: Record<string, any>, depois: Record<string, any>): Promise<void> {
   try {
@@ -572,6 +582,7 @@ async function postState(req: Request, deps: Deps, now: number): Promise<Respons
     st.version = (st.version || 0) + 1;
     await deps.kv.set(STATE_STORE, STATE_KEY, st);
     await avisoTreinoFinalizado(deps, now, real, antes, student);
+    await avisoReavaliacao(deps, now, antes, student);
     if (trocou) return reply(200, { version: st.version, sessaoCancelada: true, sessaoCanceladaId: String(idEnviado), sessaoEmAndamento: (student as any).sessaoEmAndamento || null });
     return reply(200, { version: st.version });
   }

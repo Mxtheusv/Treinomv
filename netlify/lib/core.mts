@@ -1118,6 +1118,34 @@ function resumoAluno(rec: any, now: number) {
   const metas = Math.max(0, Math.min(99, Number(rec?.comMetasFeitas) || 0));
   return { diasMes, dots, dias: dots.filter(Boolean).length, emojis: emojisDe(diasMes, prs, metas) };
 }
+// XP e nível do aluno, calculados pelo histórico (mesma conta do app: xpCalc no index.html).
+export function xpTotal(rec: any): number {
+  const ses: any[] = (Array.isArray(rec?.sessoes) ? rec.sessoes.slice() : []).sort((a: any, b: any) => String(a?.date || "").localeCompare(String(b?.date || "")) || (a?.ts || 0) - (b?.ts || 0));
+  const pl = planoAtivo(rec), nT = Array.isArray(pl?.treinos) ? pl.treinos.length : 0;
+  const meta = Math.max(2, Math.min(5, nT || 3));
+  const dias = new Set<string>(), sem: Record<string, number> = {}, pago = new Set<string>();
+  let total = 0;
+  for (const x of ses) {
+    if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || dias.has(x.date)) continue;
+    const feito = (Number(x.seriesLogadas) || 0) > 0 || (Array.isArray(x.cargasLog) && x.cargasLog.length) || (Array.isArray(x.seriesPorEx) && x.seriesPorEx.length);
+    if (!feito) continue;
+    dias.add(x.date);
+    let pts = 100;
+    const temPse = x.pse !== null && x.pse !== undefined && x.pse !== "", temRir = Array.isArray(x.rirLog) && x.rirLog.length > 0;
+    if (temPse && temRir) pts += 20;
+    if (temPse && temRir && (Number(x.seriesTotal) || 0) > 0 && (Number(x.seriesLogadas) || 0) >= Number(x.seriesTotal) && Array.isArray(x.cargasLog) && x.cargasLog.length) pts += 10;
+    const d = new Date(x.date + "T12:00:00Z"); const dw = d.getUTCDay(); d.setUTCDate(d.getUTCDate() + (dw === 0 ? -6 : 1 - dw));
+    const wk = d.toISOString().slice(0, 10);
+    sem[wk] = (sem[wk] || 0) + 1;
+    if (sem[wk] === meta && !pago.has(wk)) { pago.add(wk); pts += 50; }
+    total += pts;
+  }
+  return total;
+}
+export function xpNivel(rec: any): number {
+  const t = xpTotal(rec);
+  return t >= 7000 ? 5 : t >= 4000 ? 4 : t >= 2000 ? 3 : t >= 800 ? 2 : 1;
+}
 function fotoDe(rec: any): string { return typeof rec?.fotoUrl === "string" && FOTO_URL.test(rec.fotoUrl) ? rec.fotoUrl : ""; }
 
 async function getComunidade(req: Request, url: URL, deps: Deps, now: number): Promise<Response> {
@@ -1129,7 +1157,7 @@ async function getComunidade(req: Request, url: URL, deps: Deps, now: number): P
     const rec = students[slug];
     if (!rec || rec.feedOff || rec.rankOff) continue;
     const r = resumoAluno(rec, now);
-    rows.push({ nome: nomeCurto(rec.nome), avatar: fotoDe(rec), dias: r.dias, dots: r.dots, diasMes: r.diasMes, emojis: r.emojis, me: !!w.slug && slug === w.slug, ...(w.trainer ? { slug } : {}) });
+    rows.push({ nome: nomeCurto(rec.nome), avatar: fotoDe(rec), nv: xpNivel(rec), dias: r.dias, dots: r.dots, diasMes: r.diasMes, emojis: r.emojis, me: !!w.slug && slug === w.slug, ...(w.trainer ? { slug } : {}) });
   }
   rows.sort((a, b) => b.dias - a.dias || b.diasMes - a.diasMes || a.nome.localeCompare(b.nome));
   const top = rows.slice(0, 15);
@@ -1202,13 +1230,13 @@ function rankingMesDe(students: Record<string, any>, mes: string, meuSlug: strin
     if (!rec || rec.feedOff || rec.rankOff) continue;
     const m = metricasMes(rec, mes);
     if (!m.dias) continue;
-    linhas.push({ slug, nome: nomeCurto(rec.nome), avatar: fotoDe(rec), me: slug === meuSlug, ...m });
+    linhas.push({ slug, nome: nomeCurto(rec.nome), avatar: fotoDe(rec), nv: xpNivel(rec), me: slug === meuSlug, ...m });
   }
   const categoria = (key: string, label: string, emoji: string, unidade: string, valorDe: (l: any) => number | null, desempate: (a: any, b: any) => number, filtro: (l: any) => boolean) => {
     const ord = linhas.filter((l) => valorDe(l) != null && filtro(l))
       .sort((a, b) => (valorDe(b)! - valorDe(a)!) || desempate(b, a) || a.nome.localeCompare(b.nome));
     const idxMeu = ord.findIndex((l) => l.me);
-    const pt = (l: any, pos: number) => ({ pos, nome: l.nome, avatar: l.avatar, valor: valorDe(l), me: l.me, ...(trainer ? { slug: l.slug } : {}) });
+    const pt = (l: any, pos: number) => ({ pos, nome: l.nome, avatar: l.avatar, nv: l.nv, valor: valorDe(l), me: l.me, ...(trainer ? { slug: l.slug } : {}) });
     return {
       key, label, emoji, unidade,
       top: ord.slice(0, 3).map((l, i) => pt(l, i + 1)),
@@ -1265,6 +1293,7 @@ async function getFeed(req: Request, url: URL, deps: Deps, now: number): Promise
       id: p.id, tipo: p.tipo, texto: p.texto, foto: p.foto || "", ts: p.ts,
       nome: nomeCurto(rec.nome),
       avatar: fotoDe(rec),
+      nv: xpNivel(rec),
       emojis: resumoAluno(rec, now).emojis,
       treino: p.treino || "", pr: p.pr || null, cargas: Array.isArray(p.cargas) ? p.cargas : [], meta: p.meta || "", personal: p.personal || "", personalTs: p.personalTs || 0, fixado: !!p.fixado,
       likes: likes.length, liked: !!w.slug && likes.includes(w.slug), mine: !!w.slug && p.slug === w.slug, ...reacOut(p, w.slug),

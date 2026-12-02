@@ -1148,9 +1148,34 @@ export function xpEventos(rec: any): { date: string; pts: number }[] {
   }
   return ev;
 }
+// Selos de XP conquistados (os mesmos da estante do Perfil), em fichas curtas para o feed e o ranking.
+export function xpSelosDe(rec: any, now: number): string[] {
+  const ev = xpEventos(rec), n = ev.length, out: string[] = [];
+  if (n >= 100) out.push("🏅100"); else if (n >= 50) out.push("🏅50"); else if (n >= 10) out.push("🏅10");
+  const porMes: Record<string, Set<string>> = {}, melhor: Record<string, number> = {};
+  let recorde = false;
+  const ses: any[] = (Array.isArray(rec?.sessoes) ? rec.sessoes.slice() : []).sort((a: any, b: any) => (a?.ts || 0) - (b?.ts || 0));
+  for (const x of ses) {
+    if (x?.date) (porMes[x.date.slice(0, 7)] ||= new Set()).add(x.date);
+    for (const c of Array.isArray(x?.cargasLog) ? x.cargasLog : []) {
+      const k = String(c?.exercicio || "").trim().toUpperCase(), v = parseFloat(String(c?.valor ?? "").replace(",", "."));
+      if (!(v > 0)) continue;
+      if (melhor[k] !== undefined && v > melhor[k]) recorde = true;
+      if (!(melhor[k] >= v)) melhor[k] = v;
+    }
+  }
+  if (Object.values(porMes).some((d) => d.size >= 8)) out.push("🔥");
+  if (recorde) out.push("💪");
+  const desde = Number(rec?.criadoEm) || Number(ses[0]?.ts) || now;
+  if (now - desde >= 182 * 864e5) out.push("6m");
+  if (ev.filter((e) => e.date >= "2026-12-02" && e.date <= "2026-12-24").length >= 12) out.push("🎄");
+  return out;
+}
 export function xpNivel(rec: any): number {
   const t = xpTotal(rec);
-  return t >= 7000 ? 5 : t >= 4000 ? 4 : t >= 2000 ? 3 : t >= 800 ? 2 : 1;
+  const lim = [0, 800, 2000, 4000, 7000, 11000, 16000, 22000];
+  let n = 1; for (let i = 0; i < lim.length; i++) if (t >= lim[i]) n = i + 1;
+  return n;
 }
 function fotoDe(rec: any): string { return typeof rec?.fotoUrl === "string" && FOTO_URL.test(rec.fotoUrl) ? rec.fotoUrl : ""; }
 
@@ -1163,7 +1188,7 @@ async function getComunidade(req: Request, url: URL, deps: Deps, now: number): P
     const rec = students[slug];
     if (!rec || rec.feedOff || rec.rankOff) continue;
     const r = resumoAluno(rec, now);
-    rows.push({ nome: nomeCurto(rec.nome), avatar: fotoDe(rec), nv: xpNivel(rec), dias: r.dias, dots: r.dots, diasMes: r.diasMes, emojis: r.emojis, me: !!w.slug && slug === w.slug, ...(w.trainer ? { slug } : {}) });
+    rows.push({ nome: nomeCurto(rec.nome), avatar: fotoDe(rec), nv: xpNivel(rec), selos: xpSelosDe(rec, now), dias: r.dias, dots: r.dots, diasMes: r.diasMes, emojis: r.emojis, me: !!w.slug && slug === w.slug, ...(w.trainer ? { slug } : {}) });
   }
   rows.sort((a, b) => b.dias - a.dias || b.diasMes - a.diasMes || a.nome.localeCompare(b.nome));
   const top = rows.slice(0, 15);
@@ -1300,6 +1325,7 @@ async function getFeed(req: Request, url: URL, deps: Deps, now: number): Promise
       nome: nomeCurto(rec.nome),
       avatar: fotoDe(rec),
       nv: xpNivel(rec),
+      selos: xpSelosDe(rec, now),
       emojis: resumoAluno(rec, now).emojis,
       treino: p.treino || "", pr: p.pr || null, cargas: Array.isArray(p.cargas) ? p.cargas : [], meta: p.meta || "", personal: p.personal || "", personalTs: p.personalTs || 0, fixado: !!p.fixado,
       likes: likes.length, liked: !!w.slug && likes.includes(w.slug), mine: !!w.slug && p.slug === w.slug, ...reacOut(p, w.slug),

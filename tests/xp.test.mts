@@ -20,9 +20,11 @@ test("PSE + RIR +20, treino perfeito +10, meta da semana +50 uma vez", () => {
   assert.equal(xpTotal(rec), 120 + 130 + 150 + 100);
 });
 
-test("níveis: 0 / 800 / 2000 / 4000 / 7000", () => {
+test("níveis: 0 / 800 / 2000 / 4000 / 7000 / 11000 / 16000 / 22000", () => {
   const n = (k: number) => ({ ...plano, plans: [{ id: "p", treinos: [{}, {}, {}, {}, {}, {}, {}] }], sessoes: Array.from({ length: k }, (_, i) => t(new Date(Date.UTC(2026, 0, 1 + i * 2)).toISOString().slice(0, 10))) });
   assert.equal(xpNivel(n(7)), 1);   // 700 (meta 5: semanas com 3-4 treinos não batem)
   assert.equal(xpNivel(n(8)), 2);   // 800
   assert.equal(xpNivel({ sessoes: [] }), 1);
+  assert.equal(xpNivel(n(110)), 6);  // 11.000
+  assert.equal(xpNivel(n(220)), 8);  // 22.000
 });

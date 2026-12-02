@@ -658,6 +658,35 @@
   .ft-acoes { display: flex; gap: 8px; margin-top: 10px; }
   .ft-acoes .sa-cta, .ft-acoes .sa-cta-ghost { width: auto; margin-top: 0; padding: 9px 14px; font-size: 14px; }
   .ft-mais { width: 100%; margin-top: 10px; padding: 10px; border-radius: 12px; border: 1px dashed var(--sa-border-soft); background: transparent; color: var(--sa-text-muted); font: 700 13.5px/1 "Barlow", sans-serif; cursor: pointer; }
+  .loja-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 12px; padding: 14px 16px; border: 0; border-radius: 18px; background: #141b2d; color: #fff; text-align: left; font: inherit; cursor: pointer; }
+  .loja-card-m { flex: 1; min-width: 0; } .loja-card-m b { display: block; font-size: 15px; } .loja-card-m span { display: block; font-size: 13px; color: #c9d0df; }
+  .loja-saldo { font: 800 italic 22px/1 "Barlow Condensed", "Saira Condensed", sans-serif; color: #efb100; white-space: nowrap; }
+  .loja-lista { gap: 10px; }
+  .loja-topo { text-align: center; padding: 4px 0 8px; } .loja-grande { display: block; font: 800 italic 44px/1 "Barlow Condensed", "Saira Condensed", sans-serif; color: var(--sa-text); margin: 4px 0; }
+  .loja-item { border: 1px solid var(--sa-border-soft); border-radius: 16px; padding: 12px 14px; background: var(--sa-panel); }
+  .loja-item.ok { border-color: rgba(239,177,0,.7); }
+  .loja-item-top { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; font-size: 14.5px; } .loja-item-top span { font-weight: 800; white-space: nowrap; color: var(--sa-text); }
+  .loja-item-pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; font-size: 12.5px; color: var(--sa-text-muted); }
+  .loja-item-pe .loja-btn { flex: none; width: auto; min-height: 0; margin: 0; padding: 8px 16px; font-size: 14px; line-height: 1.2; border-radius: 12px; } .loja-item-pe .loja-btn.conf { background: #12814b; color: #fff; }
+  .loja-res { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--sa-border-soft); border-radius: 12px; }
+  .loja-res b { display: block; font-size: 14px; } .loja-res small { color: var(--sa-text-muted); font-size: 12px; } .loja-res.cancelado { opacity: .55; } .loja-res.entregue small { color: #12814b; }
+  .xp-raios { margin-top: 6px; font-size: 13.5px; font-weight: 700; color: #8a5a00; background: #fff4d6; border-radius: 10px; padding: 8px 10px; }
+  .lp-mini { margin: 0 0 8px; text-align: right; }
+  .lp-est { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 0; font-size: 14px; } .lp-est small { color: var(--sa-text-muted); }
+  .lp-est input { width: 72px; padding: 8px; border-radius: 10px; border: 1px solid var(--sa-border-soft); background: transparent; color: inherit; font: 15px "Barlow", sans-serif; text-align: center; }
+  .sa-logo-wrap { position: relative; display: inline-flex; flex: none; }
+  .sa-logo-wrap.natal::after { content: ""; position: absolute; left: -7px; top: -14px; width: 30px; height: 26px; background: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M6 26 C10 12 20 3 32 6 C29 12 30 20 33 26 Z' fill='%23d62839'/%3E%3Cpath d='M32 6 C36 8 38 13 37 18' fill='none' stroke='%23d62839' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='37' cy='20' r='3.4' fill='%23fff'/%3E%3Crect x='3' y='24' width='33' height='8' rx='4' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat; transform: rotate(-18deg); pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.25)); }
+  .natal-card { border: 1px solid rgba(214,40,57,.45); background: linear-gradient(0deg, rgba(214,40,57,.06), rgba(214,40,57,.06)), var(--sa-panel); }
+  .natal-card.ok { border-color: rgba(18,129,75,.6); }
+  .natal-top { display: flex; align-items: baseline; justify-content: space-between; }
+  .natal-n { font: 800 italic 22px/1 "Barlow Condensed", "Saira Condensed", sans-serif; color: var(--sa-text-muted); } .natal-n b { color: #d62839; font-size: 30px; }
+  .natal-card.ok .natal-n b { color: #12814b; }
+  .natal-bolas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin: 10px 0 8px; }
+  .natal-bolas i { aspect-ratio: 1; border-radius: 50%; background: var(--sa-border-soft); position: relative; }
+  .natal-bolas i.on { background: radial-gradient(circle at 35% 30%, #ff8a95, #d62839 60%, #9c1726); }
+  .natal-bolas i:nth-child(3n).on { background: radial-gradient(circle at 35% 30%, #ffe38a, #efb100 60%, #a87b00); }
+  .natal-bolas i:nth-child(4n).on { background: radial-gradient(circle at 35% 30%, #8ee3b3, #12814b 60%, #0b5530); }
+  .natal-txt { font-size: 14px; color: var(--sa-text); }
   /* XP e níveis */
   .nv-wrap { position: relative; display: inline-flex; flex: none; border-radius: 50%; }
   .nv-r { box-shadow: 0 0 0 2px var(--sa-bg, #fff), 0 0 0 4.5px var(--nv-cor, #9aa3b5); }
@@ -3428,6 +3457,16 @@ function startApp() {
       versao: 17,
       titulo: "Técnicas com a carga de cada queda ⚡",
       texto: "Nos exercícios com técnica, o treino agora mostra o esquema direitinho. No drop set, cada série tem um campo para a carga de cada queda (ex.: 40 → 30 → 20 kg). Na pirâmide, cada série mostra as repetições (S1 · 12). Toque em 'Como fazer' para ver o passo a passo."
+    },
+    {
+      versao: 29,
+      titulo: "🎄 Desafio de Natal",
+      texto: "Treine 12 dias até 24 de dezembro e ganhe o selo Natal 2026 no seu Perfil. Cada treino do plano conta 1 dia (um por dia). Acompanhe as bolinhas da árvore na tela Hoje. Bora fechar o ano forte!"
+    },
+    {
+      versao: 28,
+      titulo: "Novo: recompensas ⚡",
+      texto: "A partir de hoje, cada XP que você ganha também vira 1 raio ⚡. Junte raios e troque por prêmios no Perfil, em Recompensas: playlist, garrafa, toalha, treino com o Matheus, cupom de R$ 50 numa prova, camiseta e até uma avaliação física completa com o Matheus. Gastar raios não diminui seu nível."
     },
     {
       versao: 27,
@@ -7873,6 +7912,7 @@ function startApp() {
       trKpiHtml("sumido", sumidosCount, "Sem check-in há " + trLimiarDias() + "+ dias", "var(--sa-accent)") +
       trKpiHtml("semacesso", semAcessoCount, "Nunca entraram", "var(--sa-purple)") +
       '</div>' +
+      lojaPainelHtml() +
       reavPainelHtml() +
       fimTreinoPainelHtml() +
       quadroAlertasHtml +
@@ -12671,6 +12711,7 @@ function startApp() {
       // Ordem pensada para o aluno: o treino de hoje logo no começo; progresso (meta da semana com
       // os dias + fogo do mês) num bloco só, depois; avisos e dicas por último.
       saBlackFridayHtml(s, plan) +
+      natalCardHtml(s) +
       mesAvisoHojeHtml(s) +
       saMesGratisAvisoHtml(s, plan) +
       reavCardAlunoHtml(s, plan) +
@@ -14277,6 +14318,27 @@ function startApp() {
       '</div></div>';
   }
   // ---------- Histórico ----------
+  // ---------- Natal 2026 ----------
+  // Gorro na logo de 1º/12 a 6/1. Desafio de Natal: 12 dias de treino do plano entre 2/12 e 24/12
+  // (mesma regra do XP: 1 por dia, com série marcada) dá o selo 🎄 Natal 2026. Some sozinho depois.
+  var NATAL = { ini: "2026-12-02", fim: "2026-12-24", meta: 12 };
+  function natalAtivo() { var h = todayISO(); return h >= "2026-12-01" && h <= "2027-01-06"; }
+  function natalDias(s) { return xpCalc(s).ev.filter(function (e) { return e.date >= NATAL.ini && e.date <= NATAL.fim; }).length; }
+  function natalCardHtml(s) {
+    var h = todayISO();
+    if (h < NATAL.ini || h > "2026-12-25" || state.atendimento) return "";
+    var n = natalDias(s), feito = n >= NATAL.meta;
+    var faltam = Math.round((new Date(NATAL.fim + "T12:00:00") - new Date(h + "T12:00:00")) / 864e5) + 1;
+    var bolas = ""; for (var i = 0; i < NATAL.meta; i++) bolas += '<i class="' + (i < n ? "on" : "") + '"></i>';
+    var txt = feito ? "Você completou o desafio! O selo 🎄 Natal 2026 já está no seu Perfil." :
+      (h > NATAL.fim ? "O desafio terminou. Feliz Natal! 🎄" : (NATAL.meta - n) + (NATAL.meta - n === 1 ? " treino" : " treinos") + " para o selo · " + (faltam <= 1 ? "último dia!" : "faltam " + faltam + " dias para o Natal"));
+    if (feito && h <= "2026-12-25") { try { if (!localStorage.getItem("natal26ok:" + state.slug)) { localStorage.setItem("natal26ok:" + state.slug, "1"); setTimeout(function () { saConfete(); xpVibra("success"); }, 600); } } catch (e) {} }
+    return '<div class="sa-card natal-card' + (feito ? " ok" : "") + '"><div class="sa-card-inner">' +
+      '<div class="natal-top"><span class="sa-mood-label">🎄 DESAFIO DE NATAL</span><span class="natal-n"><b>' + Math.min(n, NATAL.meta) + '</b>/' + NATAL.meta + '</span></div>' +
+      '<div class="natal-bolas" aria-label="' + n + ' de ' + NATAL.meta + ' treinos">' + bolas + '</div>' +
+      '<div class="natal-txt">' + escapeHtml(txt) + '</div></div></div>';
+  }
+
   // ---------- XP, níveis e selos ----------
   // Tudo calculado pelo histórico (ninguém começa do zero; mesma conta do servidor em xpTotal, core.mts).
   // Dá XP: treino do plano concluído +100 (1 por dia, só com série marcada), PSE e RIR registrados +20,
@@ -14325,7 +14387,8 @@ function startApp() {
     return [
       { ic: "10", t: "10 treinos", ok: n >= 10 }, { ic: "50", t: "50 treinos", ok: n >= 50 }, { ic: "100", t: "100 treinos", ok: n >= 100 },
       { ic: "🔥", t: "Mês completo", d: "8 dias de treino num mês", ok: mes }, { ic: "💪", t: "Primeiro recorde", d: "bateu sua maior carga", ok: recorde },
-      { ic: "6m", t: "6 meses", d: "de consultoria", ok: meses6 }
+      { ic: "6m", t: "6 meses", d: "de consultoria", ok: meses6 },
+      { ic: "🎄", t: "Natal 2026", d: "12 treinos até o Natal", ok: natalDias(s) >= NATAL.meta }
     ];
   }
   // Anel do nível em volta da foto + número. `html` é o avatar já pronto.
@@ -14357,7 +14420,7 @@ function startApp() {
       '<div class="xp-regra"><span>Registrar PSE e RIR</span><b>+20</b></div>' +
       '<div class="xp-regra"><span>Bater a meta da semana</span><b>+50</b></div>' +
       '<div class="xp-regra"><span>Treino perfeito (todas as séries, carga, RIR e PSE)</span><b>+10</b></div>' +
-      '<p class="xp-obs">Seu nível nunca cai. Treino extra, segundo treino no dia, carga e tempo não contam: o que conta é a constância.</p></div></div>' +
+      '<p class="xp-obs">Seu nível nunca cai. Treino extra, segundo treino no dia, carga e tempo não contam: o que conta é a constância. Cada XP também vira 1 raio ⚡ para trocar por prêmios em Recompensas.</p></div></div>' +
       (ult.length ? '<div class="sa-card"><div class="sa-card-inner"><div class="sa-mood-label">ÚLTIMOS GANHOS</div>' + ult.slice().reverse().slice(0, 5).map(function (e) {
         return '<div class="xp-regra"><span>' + escapeHtml(formatDateBR(e.date).slice(0, 5)) + ' · ' + escapeHtml(e.nome) + '</span><b class="xp-mais">+' + e.pts + '</b></div>';
       }).join("") + '</div></div>' : '');
@@ -14393,6 +14456,7 @@ function startApp() {
         (stats.length ? '<div class="xp-stats">' + stats.map(escapeHtml).join(" · ") + '</div>' : '') +
         '<div class="xp-box"><div class="xp-top"><span class="sa-mood-label">XP GANHO HOJE</span><span class="xp-ganho">+<b id="xpConta">0</b> XP</span></div>' +
         e.partes.map(function (p) { return '<div class="xp-regra xp-parte"><span>' + escapeHtml(p[0]) + '</span><b>+' + p[1] + '</b></div>'; }).join("") +
+        (sessao.date >= RAIOS_INICIO ? '<div class="xp-raios">⚡ +' + e.pts + ' raios para trocar por prêmios</div>' : '') +
         '<div class="xp-sep"></div>' +
         '<div class="xp-faixa"><span id="xpFxNome">' + escapeHtml(XP_NIVEIS[antesNv - 1][1]) + (XP_NIVEIS[antesNv] ? ' → ' + escapeHtml(XP_NIVEIS[antesNv][1]) : '') + '</span><span id="xpTot">' + xpFmt(antesTotal) + (XP_NIVEIS[antesNv] ? ' / ' + xpFmt(XP_NIVEIS[antesNv][0]) : '') + '</span></div>' +
         '<div class="xp-barra"><i id="xpBar" style="width:' + pctDe(antesTotal) + '%"></i></div>' +
@@ -14429,6 +14493,120 @@ function startApp() {
       setTimeout(function () { requestAnimationFrame(passo); }, 350);
     } catch (er) { fim(); }
   }
+
+  // ---------- Lojinha de recompensas (raios ⚡) ----------
+  // O saldo vem sempre do servidor (/api/loja), que recalcula os raios pelos treinos desde RAIOS_INICIO.
+  var RAIOS_INICIO = "2026-12-02";
+  var LOJA = { d: null, at: 0, slug: null, conf: null, painel: null, painelAt: 0, estOpen: false };
+  function lojaFetch(q, corpo) {
+    var op = corpo ? { method: "POST", headers: feedHeaders({ "Content-Type": "application/json" }), body: JSON.stringify(corpo) } : { headers: feedHeaders(), cache: "no-store" };
+    return fetch("/api/loja" + (q || ""), op).then(function (r) { if (r.status === 401) { authExpired(); throw new Error("401"); } return r.json().then(function (b) { return { st: r.status, b: b }; }); });
+  }
+  function lojaCarrega(forca) {
+    if (!state.slug) return;
+    if (!forca && LOJA.d && LOJA.slug === state.slug && Date.now() - LOJA.at < 60000) return;
+    LOJA.at = Date.now(); LOJA.slug = state.slug;
+    lojaFetch("?slug=" + encodeURIComponent(state.slug)).then(function (x) {
+      if (x.st === 200 && x.b && x.b.itens) { LOJA.d = x.b; var c = document.getElementById("lojaCard"); if (c) c.outerHTML = lojaCardHtml(); if (document.getElementById("lojaOv")) lojaPinta(); }
+    }).catch(function () {});
+  }
+  function lojaCardHtml() {
+    var d = LOJA.d;
+    var sub = !d ? "Carregando seus raios…" : (function () {
+      var pode = d.itens.filter(function (i) { return i.preco <= d.saldo && i.estoque !== 0; }).length;
+      var prox = d.itens.filter(function (i) { return i.preco > d.saldo; }).sort(function (a, b) { return a.preco - b.preco; })[0];
+      return pode ? (pode === 1 ? "1 prêmio liberado para resgatar" : pode + " prêmios liberados para resgatar") : (prox ? "Faltam " + xpFmt(prox.preco - d.saldo) + " ⚡ para: " + prox.nome : "");
+    })();
+    return '<button type="button" class="loja-card" id="lojaCard" data-loja-abrir="1">' +
+      '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#EFB100" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M3 12h18"/><path d="M12 8v13"/><path d="M12 8c-2-4-6-4-6-1.5S9 8 12 8c3 0 6 .5 6-1.5S14 4 12 8z"/></svg>' +
+      '<span class="loja-card-m"><b>Recompensas</b><span>' + escapeHtml(sub) + '</span></span>' +
+      '<span class="loja-saldo">' + (d ? xpFmt(d.saldo) : "…") + ' ⚡</span></button>';
+  }
+  function lojaPinta() {
+    var b = document.getElementById("lojaBody"); if (!b) return;
+    var d = LOJA.d;
+    if (!d) { b.innerHTML = '<div class="ch-vazio">Carregando…</div>'; return; }
+    var st = { pendente: "aguardando o Matheus", entregue: "entregue ✓", cancelado: "cancelado" };
+    b.innerHTML = '<div class="loja-topo"><span class="sa-mood-label">SEUS RAIOS</span><span class="loja-grande">' + xpFmt(d.saldo) + ' ⚡</span>' +
+      '<p class="xp-obs">Você ganha raios junto com o XP (contam desde ' + escapeHtml(formatDateBR(d.inicio)) + '). Gastar raios não diminui seu nível.</p></div>' +
+      d.itens.map(function (i) {
+        var pct = Math.max(2, Math.min(100, Math.round(d.saldo / i.preco * 100))), ok = d.saldo >= i.preco, esgotado = i.estoque === 0;
+        var conf = LOJA.conf === i.id;
+        return '<div class="loja-item' + (ok && !esgotado ? " ok" : "") + '"><div class="loja-item-top"><b>' + escapeHtml(i.nome) + '</b><span>' + xpFmt(i.preco) + ' ⚡</span></div>' +
+          '<div class="xp-barra"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="loja-item-pe"><small>' + (esgotado ? "Esgotado no momento" : ok ? "Liberado!" : "Faltam " + xpFmt(i.preco - d.saldo) + " ⚡") + (typeof i.estoque === "number" && i.estoque > 0 && i.estoque <= 3 ? " · últimas " + i.estoque : "") + '</small>' +
+          (ok && !esgotado ? '<button type="button" class="sa-cta loja-btn' + (conf ? " conf" : "") + '" data-haptic="impact-medium" data-loja-resgatar="' + escapeAttr(i.id) + '">' + (conf ? "Confirmar resgate" : "Resgatar") + '</button>' : '') + '</div></div>';
+      }).join("") +
+      (d.resgates.length ? '<div class="sa-mood-label" style="margin:18px 0 8px">MEUS RESGATES</div>' + d.resgates.slice().reverse().map(function (r) {
+        return '<div class="loja-res ' + r.status + '"><span><b>' + escapeHtml(r.nome) + '</b><small>' + escapeHtml(formatDateBR(new Date(r.ts).toISOString().slice(0, 10))) + ' · ' + xpFmt(r.preco) + ' ⚡ · ' + st[r.status] + '</small></span>' +
+          (r.status === "pendente" ? '<button type="button" class="ft-visto" data-loja-cancelar="' + escapeAttr(r.id) + '">Cancelar</button>' : '') + '</div>';
+      }).join("") : '');
+  }
+  function lojaAbrir() {
+    if (!state.slug) return;
+    var ov = document.createElement("div"); ov.id = "lojaOv"; ov.className = "ch-ov";
+    ov.innerHTML = '<div class="ch-box"><div class="ch-top"><button type="button" class="ch-x" id="lojaX" aria-label="Fechar">←</button><div class="ch-tit"><b>Recompensas</b><span>troque seus raios por prêmios</span></div></div><div class="ch-lista loja-lista" id="lojaBody"></div></div>';
+    document.body.appendChild(ov);
+    var fecha = function () { ov.remove(); LOJA.conf = null; render(); };
+    document.getElementById("lojaX").onclick = fecha;
+    ov.addEventListener("click", function (e) { if (e.target === ov) fecha(); });
+    lojaPinta(); lojaCarrega(true);
+  }
+  // Painel do personal: resgates pendentes, quem está perto de cada prêmio e estoque.
+  function lojaPainelCarrega() {
+    if (Date.now() - LOJA.painelAt < 60000) return;
+    LOJA.painelAt = Date.now();
+    lojaFetch("?painel=1").then(function (x) { if (x.st === 200 && x.b) { LOJA.painel = x.b; var el = document.getElementById("lojaPainel"); if (el) el.outerHTML = lojaPainelHtml(); else if (x.b.pendentes.length) render(); } }).catch(function () {});
+  }
+  function lojaPainelHtml() {
+    var d = LOJA.painel;
+    if (!d) { setTimeout(lojaPainelCarrega, 0); return '<div id="lojaPainel"></div>'; }
+    if (!d.pendentes.length && !d.perto.length && !LOJA.estOpen) return '<div id="lojaPainel" class="lp-mini"><button type="button" class="ft-visto" data-loja-est="1">🎁 Lojinha: editar estoque</button></div>';
+    return '<div class="tr-alert-panel rp-painel" id="lojaPainel"><div class="ft-head"><div class="tr-alert-title"><span class="sa-dot"></span>LOJINHA DE RECOMPENSAS' + (d.pendentes.length ? ' · <span class="ft-n">' + d.pendentes.length + (d.pendentes.length === 1 ? ' resgate' : ' resgates') + '</span>' : '') + '</div><button type="button" class="ft-visto" data-loja-est="1">' + (LOJA.estOpen ? "Fechar estoque" : "Estoque") + '</button></div>' +
+      d.pendentes.map(function (r) {
+        return '<div class="ft-card nova"><div class="ft-top"><span class="sa-avatar" style="background:hsl(' + avatarHue(r.slug) + ',65%,45%)">' + escapeHtml(initialsOf(r.nome)) + '</span><div class="ft-quem"><b>' + escapeHtml(r.nome) + '</b><span>' + escapeHtml(r.nome ? r.nome.split(" ")[0] : "") + ' resgatou · ' + escapeHtml(formatDateBR(new Date(r.ts).toISOString().slice(0, 10))) + '</span></div><div class="ft-pse">⚡<b>' + xpFmt(r.preco) + '</b></div></div>' +
+          '<div class="ft-corpo"><div class="ft-com">' + escapeHtml(r.nome && r.item ? (d.itens.filter(function (i) { return i.id === r.item; })[0] || {}).nome || r.item : "") + '</div></div>' +
+          '<div class="ft-acoes"><button type="button" class="sa-cta" data-loja-entregar="' + escapeAttr(r.id) + '" data-loja-slug="' + escapeAttr(r.slug) + '">✓ Entregue</button><button type="button" class="sa-cta-ghost" data-loja-cancelar="' + escapeAttr(r.id) + '" data-loja-slug="' + escapeAttr(r.slug) + '">Cancelar</button></div></div>';
+      }).join("") +
+      (d.perto.length ? '<div class="rp-ag"><div class="rp-ag-t">⚡ Saldos dos alunos</div>' + d.perto.slice(0, 8).map(function (x) {
+        return '<div class="xp-regra"><span><b>' + escapeHtml(x.nome) + '</b> · ' + (x.pode ? "já pode: " + escapeHtml(x.pode) : x.prox ? "faltam " + xpFmt(x.prox.falta) + " para " + escapeHtml(x.prox.nome) : "") + '</span><b>' + xpFmt(x.saldo) + ' ⚡</b></div>';
+      }).join("") + '</div>' : '') +
+      (LOJA.estOpen ? '<div class="rp-ag"><div class="rp-ag-t">📦 Estoque (vazio = sem controle)</div>' + d.itens.map(function (i) {
+        return '<label class="lp-est"><span>' + escapeHtml(i.nome) + ' <small>' + xpFmt(i.preco) + ' ⚡</small></span><input type="number" min="0" max="999" inputmode="numeric" data-loja-estq="' + escapeAttr(i.id) + '" value="' + (typeof i.estoque === "number" ? i.estoque : "") + '" placeholder="—"></label>';
+      }).join("") + '<button type="button" class="sa-cta" data-loja-est-salvar="1" style="margin-top:8px">Salvar estoque</button></div>' : '') +
+      '</div>';
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target && e.target.closest ? e.target.closest("[data-loja-abrir],[data-loja-resgatar],[data-loja-cancelar],[data-loja-entregar],[data-loja-est],[data-loja-est-salvar]") : null;
+    if (!t) return;
+    if (t.hasAttribute("data-loja-abrir")) { lojaAbrir(); return; }
+    if (t.hasAttribute("data-loja-est")) { LOJA.estOpen = !LOJA.estOpen; var el = document.getElementById("lojaPainel"); if (el) el.outerHTML = lojaPainelHtml(); return; }
+    if (t.hasAttribute("data-loja-est-salvar")) {
+      var est = {}; Array.prototype.forEach.call(document.querySelectorAll("[data-loja-estq]"), function (i) { est[i.getAttribute("data-loja-estq")] = i.value === "" ? null : i.value; });
+      lojaFetch("", { estoque: est }).then(function (x) { if (x.st === 200) { showToast("Estoque salvo"); LOJA.painel.itens = x.b.itens; LOJA.estOpen = false; var el2 = document.getElementById("lojaPainel"); if (el2) el2.outerHTML = lojaPainelHtml(); } else showToast("Não consegui salvar o estoque", true); });
+      return;
+    }
+    if (t.hasAttribute("data-loja-resgatar")) {
+      var item = t.getAttribute("data-loja-resgatar");
+      if (LOJA.conf !== item) { LOJA.conf = item; lojaPinta(); return; }
+      t.disabled = true;
+      lojaFetch("", { slug: state.slug, item: item }).then(function (x) {
+        LOJA.conf = null;
+        if (x.st === 200) { xpVibra("success"); saConfete(); showToast("Resgate enviado! O Matheus vai combinar a entrega com você 🎁"); }
+        else showToast(x.b && x.b.error === "estoque" ? "Esse prêmio esgotou agora." : x.b && x.b.error === "muitos_pendentes" ? "Você já tem 3 resgates esperando o Matheus." : "Não deu para resgatar agora.", true);
+        lojaCarrega(true);
+      }).catch(function () { showToast("Sem conexão agora.", true); t.disabled = false; });
+      return;
+    }
+    var slug = t.getAttribute("data-loja-slug") || state.slug, id = t.getAttribute("data-loja-cancelar") || t.getAttribute("data-loja-entregar");
+    var acao = t.hasAttribute("data-loja-entregar") ? "entregue" : "cancelar";
+    t.disabled = true;
+    lojaFetch("", { slug: slug, id: id, acao: acao }).then(function (x) {
+      if (x.st !== 200) { showToast("Não deu certo agora.", true); t.disabled = false; return; }
+      if (t.hasAttribute("data-loja-slug")) { LOJA.painelAt = 0; lojaPainelCarrega(); showToast(acao === "entregue" ? "Marcado como entregue ✓" : "Resgate cancelado, raios devolvidos"); }
+      else { lojaCarrega(true); showToast("Resgate cancelado, seus raios voltaram"); }
+    }).catch(function () { t.disabled = false; });
+  });
 
   // ---------- Conversa aluno <-> personal (/api/chat) ----------
   // Uma conversa por aluno. O aluno abre pelo balão no topo (ou "Tirar dúvida" no exercício); o personal pela
@@ -14729,6 +14907,7 @@ function startApp() {
       '<div class="xp-pill">Nível ' + xpCalc(s).nivel + ' · ' + escapeHtml(xpCalc(s).nome) + '</div>' +
       '<div class="sa-profile-sub">Aluno desde ' + saMonthAbbr(s.criadoEm) + '</div>' +
       '<label for="fotoPerfilInput" class="sa-cta-ghost sa-foto-btn">📷 ' + (s.fotoUrl ? "Trocar minha foto" : "Colocar minha foto") + '</label></div></div>' +
+      (isStudentView() && !state.atendimento ? lojaCardHtml() : '') +
       xpPerfilHtml(s) +
       '<div class="sa-card"><div class="sa-card-inner"><div class="sa-mood-label">APARÊNCIA</div>' + temaSeletorHtml() + '</div></div>' +
       '<button type="button" class="sa-cta-ghost" data-sa-tour style="width:100%;text-align:center;margin-bottom:10px">🧭 Ver o tour do app</button>' +
@@ -16264,7 +16443,7 @@ function startApp() {
   }
   function trTopbarHtml() {
     if (!PUSH.estado) pushEstadoLoad();
-    return '<div class="tr-topbar"><div class="sa-brand"><img src="' + PDF_LOGO_DATA_URL + '" alt="" style="width:34px;height:34px;border-radius:8px">' +
+    return '<div class="tr-topbar"><div class="sa-brand"><span class="sa-logo-wrap' + (natalAtivo() ? ' natal' : '') + '"><img src="' + PDF_LOGO_DATA_URL + '" alt="" style="width:34px;height:34px;border-radius:8px"></span>' +
       '<div class="sa-brand-text"><div class="sa-brand-name sa-display">TREINO ONLINE</div>' +
       '<div class="sa-brand-sub">MATHEUS VENÂNCIO · CREF 038618-G/SC</div></div></div>' +
       // À vista só o sininho; o resto num menu "⚙️ Configurações" (os botões continuam com os mesmos ids).
@@ -17177,7 +17356,7 @@ function startApp() {
     else bodyHtml = renderAbaHoje(s, plan);
 
     var headerHtml = '<div class="sa-header">' +
-      '<div class="sa-brand"><img src="' + PDF_LOGO_DATA_URL + '" alt="">' +
+      '<div class="sa-brand"><span class="sa-logo-wrap' + (natalAtivo() ? ' natal' : '') + '"><img src="' + PDF_LOGO_DATA_URL + '" alt=""></span>' +
       '<div class="sa-brand-text"><div class="sa-brand-name sa-display">TREINO ONLINE</div>' +
       '<div class="sa-brand-sub">MATHEUS VENÂNCIO · CREF 038618-G/SC</div></div></div>' +
       '<div class="sa-hdr-r"><a class="sa-bell" href="/timer.html?de=app" aria-label="Timer de treino" style="text-decoration:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2h5M12 2v3"/></svg></a>' + (state.atendimento ? "" : chatBotaoAlunoHtml()) + saBellHtml(s) + '<button type="button" class="sa-hdr-av" data-sa-tab="perfil" aria-label="Meu perfil e foto">' + saAvatarHtml(s.nome, "sa-avatar", s.fotoUrl) + (s.fotoUrl ? "" : '<span class="sa-hdr-cam">📷</span>') + '</button></div>' +
@@ -17619,6 +17798,7 @@ function startApp() {
       b.addEventListener("click", function () { state.mesNumSel = b.getAttribute("data-mes-ir"); });
     });
     if (state.saTab === "historico") mesBuscaTexto(s);
+    if (state.saTab === "perfil" && document.getElementById("lojaCard")) lojaCarrega(false);
     // "Usar X kg nas séries": coloca a carga sugerida nas séries ainda não feitas hoje.
     Array.prototype.forEach.call(document.querySelectorAll("[data-sug-ex]"), function (b) {
       b.addEventListener("click", function () {
@@ -20645,6 +20825,7 @@ function startApp() {
       activePlanId: "dp1", checkins: sessoes.map(function (x) { return x.date; }), feedback: [], notas: "", sessoes: sessoes, humor: {}, sessaoEmAndamento: null,
       novidadesVistas: 99, criadoEm: Date.now() - 18 * 86400000, primeiroAcessoEm: Date.now() - 18 * 86400000 };
     var mem = { version: 1, data: { students: { demo: aluna }, templates: [], leads: [], alertaCheckinDias: 7 }, catalog: [] };
+    var demoLoja = [{ id: "dr0", item: "playlist", nome: "Playlist de treino feita pelo Matheus", preco: 600, ts: Date.now() - 2 * 864e5, status: "entregue" }];
     var demoChat = [
       { id: "dm1", de: "aluno", tipo: "exercicio", ref: "PEITO SUPINO BARRA", txt: "Senti o ombro na descida do supino. É normal?", ts: Date.now() - 26 * 3600000 },
       { id: "dm2", de: "personal", txt: "Não é pra sentir no ombro. Desce a barra mais perto da linha do mamilo e deixa os cotovelos uns 45° do corpo, sem abrir tanto. Grava uma série e me manda que eu confiro 👍", ts: Date.now() - 25 * 3600000 },
@@ -20657,6 +20838,11 @@ function startApp() {
       if (u.indexOf("/api/") !== 0) return realFetch(url, init);
       var corpo;
       if (u.indexOf("/api/state") === 0) corpo = mem;
+      else if (u.indexOf("/api/loja") === 0) {
+        var itensD = [["playlist", "Playlist de treino feita pelo Matheus", 600], ["garrafa", "Garrafa", 2500], ["toalha", "Toalha de treino", 3000], ["treino", "Treino com o Matheus ou corrida juntos", 5000], ["cupom-prova", "Cupom de R$ 50 na inscrição de uma prova", 5000], ["camiseta", "Camiseta", 6000], ["avaliacao", "Avaliação física completa com o Matheus", 12000]].map(function (x) { return { id: x[0], nome: x[1], preco: x[2], estoque: x[0] === "garrafa" ? 2 : null }; });
+        if (init && init.method === "POST") { var bl = {}; try { bl = JSON.parse(init.body); } catch (e) {} var it = itensD.filter(function (i) { return i.id === bl.item; })[0]; if (it) demoLoja.push({ id: "dr" + Date.now(), item: it.id, nome: it.nome, preco: it.preco, ts: Date.now(), status: "pendente" }); else if (bl.acao === "cancelar") demoLoja.forEach(function (r) { if (r.id === bl.id) r.status = "cancelado"; }); corpo = { ok: true }; }
+        else { var gastoD = demoLoja.filter(function (r) { return r.status !== "cancelado"; }).reduce(function (t, r) { return t + r.preco; }, 0); corpo = { itens: itensD, ganhos: 2730, gastos: gastoD, saldo: 2730 - gastoD, resgates: demoLoja, inicio: "2026-12-02" }; }
+      }
       else if (u.indexOf("/api/chat") === 0) {
         if (init && init.method === "POST") { var bd = {}; try { bd = JSON.parse(init.body); } catch (e) {} var nm = { id: "dm" + Date.now(), de: "aluno", txt: String(bd.txt || ""), ts: Date.now() }; if (bd.ref) nm.ref = bd.ref; if (bd.tipo) nm.tipo = bd.tipo; demoChat.push(nm); corpo = { ok: true, msg: nm }; }
         else corpo = u.indexOf("contar=1") > 0 ? { naoLidas: 1 } : { msgs: demoChat };

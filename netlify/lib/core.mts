@@ -218,6 +218,11 @@ export async function handleApi(req: Request, deps: Deps): Promise<Response | nu
   }
   if (path === "/api/estima" && req.method === "POST") return postEstima(req, deps, now);
   if (path === "/api/mes" && req.method === "POST") return postMes(req, deps, now);
+  if (path === "/api/loja") {
+    if (req.method === "GET") return getLoja(req, url, deps, now);
+    if (req.method === "POST") return postLoja(req, deps, now);
+    return reply(405, { error: "method" });
+  }
   if (path === "/api/chat") {
     if (req.method === "GET") return getChat(req, url, deps, now);
     if (req.method === "POST") return postChat(req, deps, now);
@@ -1119,12 +1124,13 @@ function resumoAluno(rec: any, now: number) {
   return { diasMes, dots, dias: dots.filter(Boolean).length, emojis: emojisDe(diasMes, prs, metas) };
 }
 // XP e nível do aluno, calculados pelo histórico (mesma conta do app: xpCalc no index.html).
-export function xpTotal(rec: any): number {
+export function xpTotal(rec: any): number { return xpEventos(rec).reduce((t, e) => t + e.pts, 0); }
+export function xpEventos(rec: any): { date: string; pts: number }[] {
+  const ev: { date: string; pts: number }[] = [];
   const ses: any[] = (Array.isArray(rec?.sessoes) ? rec.sessoes.slice() : []).sort((a: any, b: any) => String(a?.date || "").localeCompare(String(b?.date || "")) || (a?.ts || 0) - (b?.ts || 0));
   const pl = planoAtivo(rec), nT = Array.isArray(pl?.treinos) ? pl.treinos.length : 0;
   const meta = Math.max(2, Math.min(5, nT || 3));
   const dias = new Set<string>(), sem: Record<string, number> = {}, pago = new Set<string>();
-  let total = 0;
   for (const x of ses) {
     if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || dias.has(x.date)) continue;
     const feito = (Number(x.seriesLogadas) || 0) > 0 || (Array.isArray(x.cargasLog) && x.cargasLog.length) || (Array.isArray(x.seriesPorEx) && x.seriesPorEx.length);
@@ -1138,9 +1144,9 @@ export function xpTotal(rec: any): number {
     const wk = d.toISOString().slice(0, 10);
     sem[wk] = (sem[wk] || 0) + 1;
     if (sem[wk] === meta && !pago.has(wk)) { pago.add(wk); pts += 50; }
-    total += pts;
+    ev.push({ date: x.date, pts });
   }
-  return total;
+  return ev;
 }
 export function xpNivel(rec: any): number {
   const t = xpTotal(rec);
@@ -1776,6 +1782,115 @@ async function postEstima(req: Request, deps: Deps, now: number): Promise<Respon
   min = Math.max(3, Math.min(60, min)); max = Math.max(min, Math.min(60, max));
   const conf = ["baixa", "media", "alta"].includes(r.confianca) ? r.confianca : "baixa";
   return reply(200, { ok: true, min: Math.round(min * 10) / 10, max: Math.round(max * 10) / 10, centro: Math.round((min + max) * 5) / 10, confianca: conf, obs: String(r.obs || "").slice(0, 160), ts: now });
+}
+
+// ---------- Lojinha de recompensas (raios ⚡) ----------
+// Raios = os mesmos pontos do XP, mas só dos treinos a partir de RAIOS_INICIO (decisão do personal: começa
+// do zero). Gastar raios não mexe no XP/nível. Resgates e estoque ficam fora do estado do app (como a conversa),
+// e o saldo é sempre recalculado aqui: o aluno não consegue resgatar sem ter os raios.
+export const RAIOS_INICIO = "2026-12-02";
+export const LOJA_ITENS = [
+  { id: "playlist", nome: "Playlist de treino feita pelo Matheus", preco: 600 },
+  { id: "garrafa", nome: "Garrafa", preco: 2500 },
+  { id: "toalha", nome: "Toalha de treino", preco: 3000 },
+  { id: "treino", nome: "Treino com o Matheus ou corrida juntos", preco: 5000 },
+  { id: "cupom-prova", nome: "Cupom de R$ 50 na inscrição de uma prova", preco: 5000 },
+  { id: "camiseta", nome: "Camiseta", preco: 6000 },
+  { id: "avaliacao", nome: "Avaliação física completa com o Matheus", preco: 12000 },
+];
+const LOJA_STORE = "treino-online-loja";
+function raiosGanhos(rec: any): number { return xpEventos(rec).filter((e) => e.date >= RAIOS_INICIO).reduce((t, e) => t + e.pts, 0); }
+async function lojaResgates(deps: Deps, slug: string): Promise<any[]> {
+  const r: any = await deps.kv.get(LOJA_STORE, "r:" + slug);
+  return Array.isArray(r?.lista) ? r.lista : [];
+}
+function lojaGastos(lista: any[]): number { return lista.filter((x) => x && x.status !== "cancelado").reduce((t, x) => t + (Number(x.preco) || 0), 0); }
+async function lojaEstoque(deps: Deps): Promise<Record<string, number | null>> {
+  const e: any = await deps.kv.get(LOJA_STORE, "estoque");
+  return e && typeof e === "object" ? e : {};
+}
+function lojaItensCom(est: Record<string, number | null>) {
+  return LOJA_ITENS.map((i) => ({ ...i, estoque: typeof est[i.id] === "number" ? est[i.id] : null }));
+}
+async function getLoja(req: Request, url: URL, deps: Deps, now: number): Promise<Response> {
+  if (url.searchParams.get("painel") === "1") {
+    const w = await who(req, deps, now, null);
+    if (w.err) return w.err;
+    if (!w.trainer) return reply(403, { error: "sem_permissao" });
+    const students: Record<string, any> = w.st.data?.students || {};
+    const est = await lojaEstoque(deps);
+    const pendentes: any[] = [], perto: any[] = [];
+    for (const slug of Object.keys(students)) {
+      const rec = students[slug]; if (!rec) continue;
+      const lista = await lojaResgates(deps, slug);
+      for (const x of lista) if (x.status === "pendente") pendentes.push({ slug, nome: rec.nome || slug, ...x });
+      const saldo = raiosGanhos(rec) - lojaGastos(lista);
+      const prox = LOJA_ITENS.filter((i) => i.preco > saldo).sort((a, b) => a.preco - b.preco)[0];
+      const pode = LOJA_ITENS.filter((i) => i.preco <= saldo).sort((a, b) => b.preco - a.preco)[0];
+      if (saldo > 0) perto.push({ slug, nome: rec.nome || slug, saldo, pode: pode ? pode.nome : "", prox: prox ? { nome: prox.nome, falta: prox.preco - saldo } : null });
+    }
+    pendentes.sort((a, b) => a.ts - b.ts);
+    perto.sort((a, b) => b.saldo - a.saldo);
+    return reply(200, { itens: lojaItensCom(est), pendentes, perto: perto.slice(0, 20), inicio: RAIOS_INICIO });
+  }
+  const w = await who(req, deps, now, url.searchParams.get("slug"));
+  if (w.err) return w.err;
+  if (!w.slug || !w.rec) return reply(400, { error: "aluno" });
+  const lista = await lojaResgates(deps, w.slug);
+  const ganhos = raiosGanhos(w.rec), gastos = lojaGastos(lista);
+  return reply(200, { itens: lojaItensCom(await lojaEstoque(deps)), ganhos, gastos, saldo: ganhos - gastos, resgates: lista.slice(-30), inicio: RAIOS_INICIO });
+}
+async function postLoja(req: Request, deps: Deps, now: number): Promise<Response> {
+  const body = await readJson(req);
+  if (!body || typeof body !== "object") return reply(400, { error: "bad_json" });
+  // Personal: estoque e status dos resgates.
+  if (body.estoque && typeof body.estoque === "object") {
+    const w = await who(req, deps, now, null);
+    if (w.err) return w.err;
+    if (!w.trainer) return reply(403, { error: "sem_permissao" });
+    const est = await lojaEstoque(deps);
+    for (const i of LOJA_ITENS) if (Object.hasOwn(body.estoque, i.id)) {
+      const v = body.estoque[i.id];
+      est[i.id] = v === null || v === "" ? null : Math.max(0, Math.min(999, Math.floor(Number(v) || 0)));
+    }
+    await deps.kv.set(LOJA_STORE, "estoque", est);
+    return reply(200, { ok: true, itens: lojaItensCom(est) });
+  }
+  const w = await who(req, deps, now, body.slug, body);
+  if (w.err) return w.err;
+  const slug = w.slug;
+  if (!slug || !w.rec) return reply(400, { error: "aluno" });
+  const lista = await lojaResgates(deps, slug);
+  const est = await lojaEstoque(deps);
+  if (body.id && body.acao) {
+    const r = lista.find((x) => x && x.id === body.id);
+    if (!r) return reply(404, { error: "resgate" });
+    if (r.status !== "pendente") return reply(409, { error: "ja_resolvido" });
+    if (body.acao === "cancelar") {
+      r.status = "cancelado"; r.resolvidoEm = now; r.por = w.trainer ? "personal" : "aluno";
+      if (typeof est[r.item] === "number") { est[r.item] = (est[r.item] as number) + 1; await deps.kv.set(LOJA_STORE, "estoque", est); }
+    } else if (body.acao === "entregue") {
+      if (!w.trainer) return reply(403, { error: "sem_permissao" });
+      r.status = "entregue"; r.resolvidoEm = now;
+    } else return reply(400, { error: "acao" });
+    await deps.kv.set(LOJA_STORE, "r:" + slug, { lista });
+    if (w.trainer) await avisa(deps, now, [slug], r.status === "entregue" ? "🎁 Prêmio confirmado!" : "Resgate cancelado", r.status === "entregue" ? "O Matheus confirmou: " + r.nome : "Seus raios de \"" + r.nome + "\" voltaram para o saldo.", "loja");
+    else await avisa(deps, now, ["trainer"], "Resgate cancelado", nomeCurto(w.rec.nome) + " cancelou: " + r.nome, "loja");
+    return reply(200, { ok: true, resgate: r });
+  }
+  if (w.trainer) return reply(403, { error: "so_aluno" });
+  const item = LOJA_ITENS.find((i) => i.id === body.item);
+  if (!item) return reply(400, { error: "item" });
+  const saldo = raiosGanhos(w.rec) - lojaGastos(lista);
+  if (saldo < item.preco) return reply(409, { error: "saldo", saldo });
+  if (typeof est[item.id] === "number" && (est[item.id] as number) <= 0) return reply(409, { error: "estoque" });
+  if (lista.filter((x) => x.status === "pendente").length >= 3) return reply(429, { error: "muitos_pendentes" });
+  const r = { id: "r" + now.toString(36) + Math.random().toString(36).slice(2, 6), item: item.id, nome: item.nome, preco: item.preco, ts: now, status: "pendente" };
+  lista.push(r);
+  await deps.kv.set(LOJA_STORE, "r:" + slug, { lista: lista.slice(-100) });
+  if (typeof est[item.id] === "number") { est[item.id] = (est[item.id] as number) - 1; await deps.kv.set(LOJA_STORE, "estoque", est); }
+  await avisa(deps, now, ["trainer"], "🎁 " + nomeCurto(w.rec.nome) + " resgatou um prêmio", item.nome + " · " + item.preco + " raios", "loja");
+  return reply(200, { ok: true, resgate: r, saldo: saldo - item.preco });
 }
 
 // ---------- conversa aluno <-> personal ----------

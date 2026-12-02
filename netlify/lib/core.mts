@@ -1796,7 +1796,7 @@ export const LOJA_ITENS = [
   { id: "treino", nome: "Treino com o Matheus ou corrida juntos", preco: 5000 },
   { id: "cupom-prova", nome: "Cupom de R$ 50 na inscrição de uma prova", preco: 5000 },
   { id: "camiseta", nome: "Camiseta", preco: 6000 },
-  { id: "mes-gratis", nome: "1 mês grátis de consultoria", preco: 12000 },
+  { id: "avaliacao", nome: "Avaliação física completa com o Matheus", preco: 12000 },
 ];
 const LOJA_STORE = "treino-online-loja";
 function raiosGanhos(rec: any): number { return xpEventos(rec).filter((e) => e.date >= RAIOS_INICIO).reduce((t, e) => t + e.pts, 0); }

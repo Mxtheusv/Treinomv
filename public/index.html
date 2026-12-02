@@ -3466,7 +3466,7 @@ function startApp() {
     {
       versao: 28,
       titulo: "Novo: recompensas ⚡",
-      texto: "A partir de hoje, cada XP que você ganha também vira 1 raio ⚡. Junte raios e troque por prêmios no Perfil, em Recompensas: playlist, garrafa, toalha, treino com o Matheus, cupom de R$ 50 numa prova, camiseta e até 1 mês grátis. Gastar raios não diminui seu nível."
+      texto: "A partir de hoje, cada XP que você ganha também vira 1 raio ⚡. Junte raios e troque por prêmios no Perfil, em Recompensas: playlist, garrafa, toalha, treino com o Matheus, cupom de R$ 50 numa prova, camiseta e até uma avaliação física completa com o Matheus. Gastar raios não diminui seu nível."
     },
     {
       versao: 27,
@@ -20839,7 +20839,7 @@ function startApp() {
       var corpo;
       if (u.indexOf("/api/state") === 0) corpo = mem;
       else if (u.indexOf("/api/loja") === 0) {
-        var itensD = [["playlist", "Playlist de treino feita pelo Matheus", 600], ["garrafa", "Garrafa", 2500], ["toalha", "Toalha de treino", 3000], ["treino", "Treino com o Matheus ou corrida juntos", 5000], ["cupom-prova", "Cupom de R$ 50 na inscrição de uma prova", 5000], ["camiseta", "Camiseta", 6000], ["mes-gratis", "1 mês grátis de consultoria", 12000]].map(function (x) { return { id: x[0], nome: x[1], preco: x[2], estoque: x[0] === "garrafa" ? 2 : null }; });
+        var itensD = [["playlist", "Playlist de treino feita pelo Matheus", 600], ["garrafa", "Garrafa", 2500], ["toalha", "Toalha de treino", 3000], ["treino", "Treino com o Matheus ou corrida juntos", 5000], ["cupom-prova", "Cupom de R$ 50 na inscrição de uma prova", 5000], ["camiseta", "Camiseta", 6000], ["avaliacao", "Avaliação física completa com o Matheus", 12000]].map(function (x) { return { id: x[0], nome: x[1], preco: x[2], estoque: x[0] === "garrafa" ? 2 : null }; });
         if (init && init.method === "POST") { var bl = {}; try { bl = JSON.parse(init.body); } catch (e) {} var it = itensD.filter(function (i) { return i.id === bl.item; })[0]; if (it) demoLoja.push({ id: "dr" + Date.now(), item: it.id, nome: it.nome, preco: it.preco, ts: Date.now(), status: "pendente" }); else if (bl.acao === "cancelar") demoLoja.forEach(function (r) { if (r.id === bl.id) r.status = "cancelado"; }); corpo = { ok: true }; }
         else { var gastoD = demoLoja.filter(function (r) { return r.status !== "cancelado"; }).reduce(function (t, r) { return t + r.preco; }, 0); corpo = { itens: itensD, ganhos: 2730, gastos: gastoD, saldo: 2730 - gastoD, resgates: demoLoja, inicio: "2026-12-02" }; }
       }

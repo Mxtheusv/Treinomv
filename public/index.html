@@ -687,6 +687,9 @@
   .natal-bolas i:nth-child(3n).on { background: radial-gradient(circle at 35% 30%, #ffe38a, #efb100 60%, #a87b00); }
   .natal-bolas i:nth-child(4n).on { background: radial-gradient(circle at 35% 30%, #8ee3b3, #12814b 60%, #0b5530); }
   .natal-txt { font-size: 14px; color: var(--sa-text); }
+  .nv-selos { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 4px; vertical-align: 1px; }
+  .nv-selos i { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; background: #fff4d6; color: #6b4800; border: 1px solid rgba(239,177,0,.5); white-space: nowrap; }
+  .xp-conq-top { display: flex; align-items: center; gap: 12px; } .xp-conq-top b { display: block; font-size: 16px; color: var(--sa-text); } .xp-conq-top span { font-size: 13px; color: var(--sa-text-muted); }
   /* XP e níveis */
   .nv-wrap { position: relative; display: inline-flex; flex: none; border-radius: 50%; }
   .nv-r { box-shadow: 0 0 0 2px var(--sa-bg, #fff), 0 0 0 4.5px var(--nv-cor, #9aa3b5); }
@@ -15706,7 +15709,7 @@ function startApp() {
   function cmRankRows(rank) {
     return '<div class="cm-rank">' + rank.map(function (r, i) {
       return '<div class="cm-rk' + (r.me ? " me" : "") + '"><div class="cm-rk-pos' + (i === 0 ? " top" : "") + '">' + (i + 1) + '</div>' + nvAv(saAvatarHtml(r.nome, "sa-avatar cm-av", r.avatar), r.nv) +
-        '<div class="cm-rk-m"><div class="cm-rk-n">' + escapeHtml(r.nome) + (r.me ? " (você)" : "") + ' <span class="cm-em">' + (r.emojis || "") + '</span></div>' +
+        '<div class="cm-rk-m"><div class="cm-rk-n">' + escapeHtml(r.nome) + (r.me ? " (você)" : "") + ' <span class="cm-em">' + (r.emojis || "") + '</span>' + nvSelosHtml(r.selos) + '</div>' +
         '<div class="cm-dots">' + r.dots.map(function (d) { return '<i class="' + (d ? "on" : "") + '"></i>'; }).join("") + '</div></div>' +
         '<div class="cm-rk-d">' + r.dias + ' ' + (r.dias === 1 ? "dia" : "dias") + '</div></div>';
     }).join("") + '</div>';
@@ -15726,7 +15729,7 @@ function startApp() {
     var interage = !pers && cmPodeInteragir(s);
     var apagar = (p.mine || personal) ? '<button type="button" class="cm-del" data-cm="del" data-id="' + escapeAttr(p.id) + '" title="Apagar post">✕</button>' : "";
     var head = '<div class="cm-ph-head">' + nvAv(saAvatarHtml(p.nome, "sa-avatar cm-av", p.avatar), p.nv) +
-      '<div class="cm-who"><div class="cm-nome">' + escapeHtml(p.nome) + ' <span class="cm-em">' + (p.emojis || "") + '</span><span class="cm-tit">' + escapeHtml(tit) + '</span>' + (p.fixado ? ' <span class="cm-fix">📌 fixado</span>' : '') + '</div>' +
+      '<div class="cm-who"><div class="cm-nome">' + escapeHtml(p.nome) + ' <span class="cm-em">' + (p.emojis || "") + '</span>' + nvSelosHtml(p.selos) + '<span class="cm-tit">' + escapeHtml(tit) + '</span>' + (p.fixado ? ' <span class="cm-fix">📌 fixado</span>' : '') + '</div>' +
       '<div class="cm-quando">' + escapeHtml(sub) + '</div></div>' + apagar + '</div>';
     if (p.tipo === "personal") head = cmHeadPersonal(p, q, apagar, pers);
     else if (p.colab) head = '<div class="cm-ph-head"><span class="cm-duo">' + nvAv(saAvatarHtml(p.nome, "sa-avatar cm-av", p.avatar), p.nv) +
@@ -15828,6 +15831,22 @@ function startApp() {
     ["🏋️", "Ferro de verdade", "12 dias treinados no mês", "dias", 12, "#4D86FF"],
     ["🏆", "Meta cumprida", "Bata 1 meta do Matheus", "metas", 1, "#38D39F"]
   ];
+  // Fichas dos selos de XP ao lado do nome (feed e ranking). Vêm prontas do servidor (xpSelosDe).
+  function nvSelosHtml(lista) {
+    if (!lista || !lista.length) return "";
+    return '<span class="nv-selos" aria-label="Selos">' + lista.slice(0, 5).map(function (t) { return '<i>' + escapeHtml(t === "6m" ? "6 meses" : t) + '</i>'; }).join("") + '</span>';
+  }
+  // Nível + estante de selos, usado na aba Conquistas da Comunidade.
+  function xpConqHtml(s) {
+    var xp = xpCalc(s), selos = xpSelos(s, xp), ganhos = selos.filter(function (b) { return b.ok; }).length;
+    var pct = xp.prox ? Math.max(3, Math.min(100, Math.round((xp.total - xp.base) / (xp.prox[0] - xp.base) * 100))) : 100;
+    return '<div class="sa-card xp-card"><div class="sa-card-inner">' +
+      '<div class="xp-conq-top">' + nvAv(saAvatarHtml(s.nome, "sa-avatar", s.fotoUrl), xp.nivel) + '<div><b>Nível ' + xp.nivel + ' · ' + escapeHtml(xp.nome) + '</b><span>' + xpFmt(xp.total) + ' XP' + (xp.prox ? ' · faltam ' + xpFmt(xp.prox[0] - xp.total) + ' para ' + escapeHtml(xp.prox[1]) : '') + '</span></div></div>' +
+      '<div class="xp-barra" style="margin:10px 0 14px"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="cm-sec-t">SELOS · ' + ganhos + ' de ' + selos.length + '</div><div class="xp-selos">' + selos.map(function (b) {
+        return '<div class="xp-selo' + (b.ok ? "" : " off") + '"><span class="xp-selo-ic">' + escapeHtml(b.ic) + (b.ok ? "" : '<i aria-hidden="true">🔒</i>') + '</span><b>' + escapeHtml(b.t) + '</b>' + (b.d ? '<small>' + escapeHtml(b.d) + '</small>' : '') + '</div>';
+      }).join("") + '</div><p class="xp-obs">Seus selos aparecem ao lado do seu nome no feed e no ranking.</p></div></div>';
+  }
   function cmConqHtml(s) {
     var r = cmResumo(s), ganhos = 0;
     var linhas = CM_SELOS.map(function (d) {
@@ -15837,7 +15856,7 @@ function startApp() {
         '<div class="cm-selo-m"><div class="cm-selo-n">' + d[1] + '</div><div class="cm-selo-d">' + d[2] + '</div><div class="cm-bar sm"><div style="width:' + Math.min(100, Math.round(v / d[4] * 100)) + '%;background:' + cor + '"></div></div></div>' +
         '<div class="cm-selo-e" style="color:' + cor + '">' + (on ? "Ganho" : Math.min(v, d[4]) + "/" + d[4]) + '</div></div>';
     }).join("");
-    return '<div class="cm-nome-card"><div class="cm-sec-t">SEU NOME NA TURMA</div><div class="cm-nome-g">' + escapeHtml(((s.nome || "ALUNO").split(/\s+/)[0]).toUpperCase()) + ' <span>' + r.emojis + '</span></div>' +
+    return xpConqHtml(s) + '<div class="cm-nome-card"><div class="cm-sec-t">SEU NOME NA TURMA</div><div class="cm-nome-g">' + escapeHtml(((s.nome || "ALUNO").split(/\s+/)[0]).toUpperCase()) + ' <span>' + r.emojis + '</span></div>' +
       '<div class="cm-nome-s">Os emojis aparecem ao lado do seu nome no feed e no ranking.</div></div>' +
       '<div class="cm-sec-t" style="margin-top:6px">COMO GANHAR · ' + ganhos + ' de ' + CM_SELOS.length + '</div><div class="cm-selos">' + linhas + '</div>';
   }

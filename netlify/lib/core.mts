@@ -1173,7 +1173,9 @@ export function xpSelosDe(rec: any, now: number): string[] {
 }
 export function xpNivel(rec: any): number {
   const t = xpTotal(rec);
-  return t >= 7000 ? 5 : t >= 4000 ? 4 : t >= 2000 ? 3 : t >= 800 ? 2 : 1;
+  const lim = [0, 800, 2000, 4000, 7000, 11000, 16000, 22000];
+  let n = 1; for (let i = 0; i < lim.length; i++) if (t >= lim[i]) n = i + 1;
+  return n;
 }
 function fotoDe(rec: any): string { return typeof rec?.fotoUrl === "string" && FOTO_URL.test(rec.fotoUrl) ? rec.fotoUrl : ""; }
 

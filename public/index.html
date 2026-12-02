@@ -693,10 +693,11 @@
   /* XP e níveis */
   .nv-wrap { position: relative; display: inline-flex; flex: none; border-radius: 50%; }
   .nv-r { box-shadow: 0 0 0 2px var(--sa-bg, #fff), 0 0 0 4.5px var(--nv-cor, #9aa3b5); }
-  .nv-1 { --nv-cor: #9aa3b5; } .nv-2 { --nv-cor: #12814b; } .nv-3 { --nv-cor: #efb100; } .nv-4 { --nv-cor: #2e6bff; }
-  .nv-5 { --nv-cor: #141b2d; } .nv-5 .nv-r { box-shadow: 0 0 0 2px var(--sa-bg, #fff), 0 0 0 4.5px #141b2d, 0 0 0 6px #efb100; }
+  .nv-1 { --nv-cor: #9aa3b5; } .nv-2 { --nv-cor: #12814b; } .nv-3 { --nv-cor: #efb100; } .nv-4 { --nv-cor: #f07a1a; }
+  .nv-5 { --nv-cor: #2e6bff; } .nv-6 { --nv-cor: #7c3aed; } .nv-7 { --nv-cor: #d62839; }
+  .nv-8 { --nv-cor: #141b2d; } .nv-8 .nv-r { box-shadow: 0 0 0 2px var(--sa-bg, #fff), 0 0 0 4.5px #141b2d, 0 0 0 6px #efb100; }
   .nv-num { position: absolute; right: -5px; bottom: -5px; min-width: 17px; height: 17px; padding: 0 3px; box-sizing: border-box; border-radius: 9px; background: var(--nv-cor); color: #fff; font: 800 italic 11px/17px "Barlow Condensed", "Saira Condensed", sans-serif; text-align: center; border: 2px solid var(--sa-bg, #fff); }
-  .nv-3 .nv-num { color: #141b2d; } .nv-5 .nv-num { color: #efb100; }
+  .nv-3 .nv-num { color: #141b2d; } .nv-8 .nv-num { color: #efb100; }
   .sa-profile-avwrap .nv-num { min-width: 26px; height: 26px; line-height: 22px; font-size: 16px; border-radius: 13px; right: auto; left: -6px; bottom: -6px; border-width: 3px; z-index: 1; }
   .sa-profile-avwrap .nv-r { box-shadow: 0 0 0 3px var(--sa-bg, #fff), 0 0 0 6px var(--nv-cor, #9aa3b5); }
   .xp-pill { display: inline-block; margin: 4px 0 2px; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 12px; background: #141b2d; color: #efb100; }
@@ -707,7 +708,7 @@
   .xp-barra i { display: block; height: 100%; border-radius: 6px; background: #efb100; transition: width .9s cubic-bezier(.2,.8,.2,1); }
   .xp-faixa { display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--sa-text-muted); margin: 6px 0 2px; font-variant-numeric: tabular-nums; }
   .xp-falta { font-size: 14px; margin-top: 6px; color: var(--sa-text); }
-  .xp-niveis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: 14px; text-align: center; }
+  .xp-niveis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; margin-top: 14px; text-align: center; }
   .xp-n span { display: inline-flex; width: 34px; height: 34px; border-radius: 17px; align-items: center; justify-content: center; font-weight: 800; background: var(--sa-border-soft); color: var(--sa-text-muted); }
   .xp-n small { display: block; margin-top: 4px; font-size: 10.5px; color: var(--sa-text-muted); }
   .xp-n.feito span { background: #12814b; color: #fff; } .xp-n.atual span { background: #efb100; color: #141b2d; } .xp-n.atual small { font-weight: 800; color: var(--sa-text); }
@@ -3474,7 +3475,7 @@ function startApp() {
     {
       versao: 27,
       titulo: "Novo: XP e níveis ⚡",
-      texto: "Agora cada treino vale XP: treino do plano concluído +100, registrar PSE e RIR +20, bater a meta da semana +50 e treino perfeito +10. Seu XP já foi calculado com todos os treinos que você fez, ninguém começa do zero. São 5 níveis (Iniciante, Em ritmo, Constante, Atleta e Elite), seu nível aparece no anel em volta da sua foto e nunca cai. Veja seu XP e seus selos no Perfil."
+      texto: "Agora cada treino vale XP: treino do plano concluído +100, registrar PSE e RIR +20, bater a meta da semana +50 e treino perfeito +10. Seu XP já foi calculado com todos os treinos que você fez, ninguém começa do zero. São 8 níveis, de Iniciante a Ícone, seu nível aparece no anel em volta da sua foto e nunca cai. Veja seu XP e seus selos no Perfil."
     },
     {
       versao: 26,
@@ -14347,7 +14348,7 @@ function startApp() {
   // Dá XP: treino do plano concluído +100 (1 por dia, só com série marcada), PSE e RIR registrados +20,
   // meta da semana +50 (uma vez por semana), treino perfeito +10 (todas as séries + carga + RIR + PSE).
   // Não dá XP: outra atividade, corrida avulsa, 2º treino no dia, carga, volume ou tempo.
-  var XP_NIVEIS = [[0, "Iniciante"], [800, "Em ritmo"], [2000, "Constante"], [4000, "Atleta"], [7000, "Elite"]];
+  var XP_NIVEIS = [[0, "Iniciante"], [800, "Em ritmo"], [2000, "Constante"], [4000, "Dedicado"], [7000, "Atleta"], [11000, "Elite"], [16000, "Lenda"], [22000, "Ícone"]];
   function xpNivelDe(total) { var n = 1; for (var i = 0; i < XP_NIVEIS.length; i++) if (total >= XP_NIVEIS[i][0]) n = i + 1; return n; }
   function xpMeta(s) { var p = activePlan(s); var n = (p && p.treinos ? p.treinos.length : 0) || 3; return Math.max(2, Math.min(5, n)); }
   function xpCalc(s) {
@@ -14396,7 +14397,7 @@ function startApp() {
   }
   // Anel do nível em volta da foto + número. `html` é o avatar já pronto.
   function nvAv(html, nivel) {
-    nivel = Math.max(0, Math.min(5, parseInt(nivel, 10) || 0));
+    nivel = Math.max(0, Math.min(8, parseInt(nivel, 10) || 0));
     if (!nivel || !html) return html;
     return '<span class="nv-wrap nv-' + nivel + '">' + html.replace('class="', 'class="nv-r ') + '<i class="nv-num" aria-label="Nível ' + nivel + '">' + nivel + '</i></span>';
   }

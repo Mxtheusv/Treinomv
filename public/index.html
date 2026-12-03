@@ -8796,11 +8796,40 @@ function startApp() {
     if (o.cansado && r.acao === "subir") r = { acao: "manter", kg: kg, por: "Pelo último treino daria para subir, mas hoje você marcou que está cansado. Mantenha " + fmtKgNum(kg) + " kg e sobe na próxima.", cansado: true };
     return r;
   }
+  // Última carga do aluno num exercício, buscando no histórico pelo nome (ignora acento e
+  // ordem das palavras), em qualquer treino ou plano. Serve para quando o personal troca o
+  // treino: o exercício novo começa vazio, mas o aluno vê o que fez da última vez.
+  function ultimaCargaAluno(s, ex) {
+    if (!s || !ex || !ex.nome) return null;
+    var k = exChaveSolta(ex.nome), ss = s.sessoes || [];
+    for (var i = ss.length - 1; i >= 0; i--) {
+      var linhas = (ss[i].cargasLog || []).filter(function (c) { return exChaveSolta(c.exercicio) === k && String(c.valor || "").trim(); });
+      if (!linhas.length) continue;
+      var porSerie = {};
+      linhas.forEach(function (c) { var m = /^S(\d+)$/i.exec(String(c.serie || "")); if (m) porSerie[parseInt(m[1], 10) - 1] = String(c.valor).trim(); });
+      var vals = linhas.map(function (c) { return String(c.valor).trim(); });
+      return { porSerie: porSerie, vals: vals, date: ss[i].date || "", mesmoTreino: false };
+    }
+    return null;
+  }
+  function ultimaCargaHtml(s, ex, isComp) {
+    if (isComp || !isStudentView()) return "";
+    var cg = ex.cargas || {};
+    if (Object.keys(cg).some(function (q) { return String(cg[q] || "").trim(); })) return "";
+    var u = ultimaCargaAluno(s, ex);
+    if (!u) return "";
+    var unicos = u.vals.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var txt = unicos.length === 1 ? unicos[0] + " kg" + (u.vals.length > 1 ? " nas " + u.vals.length + " séries" : "") : u.vals.join(" · ") + " kg";
+    var dm = u.date ? u.date.slice(8, 10) + "/" + u.date.slice(5, 7) : "";
+    return '<div class="ex-load-note sa-ultima">🕘 Da última vez: <strong>' + escapeHtml(txt) + '</strong>' + (dm ? ' <span class="ex-load-when">· ' + dm + '</span>' : '') + '</div>';
+  }
   function sugestaoCargaDados(ex) {
     var nome = ((ex && ex.nome) || "").trim();
     var s = nome ? student() : null;
     if (!s) return null;
-    var k = normNome(nome), ss = s.sessoes || [], ultima = null;
+    var kSolta = exChaveSolta(nome), ss = s.sessoes || [], ultima = null;
+    var normNome = function (n) { return exChaveSolta(n); }; // casa também nomes com acento/ordem diferentes
+    var k = kSolta;
     for (var i = ss.length - 1; i >= 0; i--) {
       if ((ss[i].cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; })) { ultima = ss[i]; break; }
     }
@@ -13090,6 +13119,8 @@ function startApp() {
           // série.
           var setCount = data.isComp ? 1 : saExSetCount(ex);
           var setsHtml = "";
+          var ultimaHtml = ultimaCargaHtml(s, ex, data.isComp);
+          var ultimaU = ultimaHtml ? ultimaCargaAluno(s, ex) : null;
           var touchedCountForEx = 0;
           for (var i = 0; i < setCount; i++) {
             var val = data.isComp ? (ex.carga || "") : (ex.cargas ? (ex.cargas["s" + (i + 1)] || "") : "");
@@ -13115,7 +13146,7 @@ function startApp() {
             var repSerie = data.isComp ? "" : tecRepDaSerie(ex, i);
             setsHtml += '<div class="sa-set-cell' + (touched ? " done" : "") + (dropN ? " sa-set-drop" : "") + '">' +
               '<span class="sa-set-tag">' + (data.isComp ? "CARGA" : ("S" + (i + 1) + (repSerie ? " · " + escapeHtml(repSerie) : ""))) + '</span>' +
-              '<input class="sa-set-input" inputmode="decimal" autocomplete="off" placeholder="kg" value="' + escapeAttr(val) + '" data-carga-ex="' + escapeAttr(ex.id) + '" data-carga-idx="' + i + '">' +
+              '<input class="sa-set-input" inputmode="decimal" autocomplete="off" placeholder="' + escapeAttr(ultimaU ? (ultimaU.porSerie[i] || ultimaU.vals[ultimaU.vals.length - 1]) + " kg" : "kg") + '" value="' + escapeAttr(val) + '" data-carga-ex="' + escapeAttr(ex.id) + '" data-carga-idx="' + i + '">' +
               dropsHtml + '</div>';
           }
           // Exercise has a video in the Acervo -> a big, obvious button right
@@ -13175,7 +13206,7 @@ function startApp() {
           cardsHtml.push('<div class="sa-ex-card">' +
             '<div class="sa-ex-head"><span class="sa-ex-name">' + escapeHtml(ex.nome || "(exercício)") + '</span><div class="sa-ex-actions"><span class="sa-info-slot">' + infoHtml + timerHtml + '</span>' + checkBtnHtml + '</div></div>' +
             (chainBadgeHtml || badgesHtml ? '<div class="sa-ex-badges">' + chainBadgeHtml + badgesHtml + '</div>' : '') +
-            sugestaoCargaNote(ex) +
+            ultimaHtml + sugestaoCargaNote(ex) +
             (ex.tecnica && tecInfo(ex.tecnica) ? '<div class="sa-tec"><div class="sa-tec-l"><span class="sa-tec-t">⚡ ' + escapeHtml(tecInfo(ex.tecnica).nome.toUpperCase()) + '</span>' +
               ((ex.tecnicaDet || tecInfo(ex.tecnica).det) ? '<span class="sa-tec-d">' + escapeHtml(ex.tecnicaDet || tecInfo(ex.tecnica).det) + '</span>' : '') + '</div>' +
               '<button type="button" class="sa-tec-btn" data-tec="' + ex.tecnica + '" data-tec-det="' + escapeAttr(ex.tecnicaDet || "") + '">Como fazer</button></div>' : '') +
@@ -17729,6 +17760,12 @@ function startApp() {
         if (!sess) return;
         if (!sess.touchedSets) sess.touchedSets = {};
         var turningOn = !btn.classList.contains("checked");
+        // Exercício novo (treino trocado) com a carga da última vez no fundo da série: o ✓ usa essa carga.
+        var cardPre = btn.closest(".sa-ex-card");
+        if (turningOn && cardPre) Array.prototype.forEach.call(cardPre.querySelectorAll("input[data-carga-ex]"), function (inp) {
+          var m = /^(\d+(?:[.,]\d+)?) kg$/.exec(inp.placeholder || "");
+          if (!inp.value && m) { inp.value = m[1]; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
         for (var i = 0; i < setCount; i++) { sess.touchedSets[exId + ":" + i] = turningOn; }
         btn.classList.toggle("checked", turningOn);
         var card = btn.closest(".sa-ex-card");
@@ -21030,7 +21067,7 @@ function startApp() {
       return { id: id, nome: nome, series: series, reps: reps, intervalo: "90s", equipamento: "", obs: "", obsAluno: "", cargas: { s1: carga, s2: carga, s3: carga } };
     };
     var treinos = [
-      { id: "dA", nome: "Treino A · Peito e costas", blocos: [{ id: "dAb", bloco: "A", titulo: "", exercicios: [ex("dA1", "PEITO SUPINO BARRA", "3", "10", "50"), ex("dA2", "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", "3", "12", "45")] }], aerobicos: [] },
+      { id: "dA", nome: "Treino A · Peito e costas", blocos: [{ id: "dAb", bloco: "A", titulo: "", exercicios: [ex("dA1", "PEITO SUPINO BARRA", "3", "10", "50"), ex("dA2", "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", "3", "12", "")] }], aerobicos: [] },
       { id: "dB", nome: "Treino B · Pernas", blocos: [{ id: "dBb", bloco: "B", titulo: "", exercicios: [ex("dB1", "COXA AGACHAMENTO HACK", "4", "10", "120"), ex("dB2", "GLÚTEO MÁQUINA ABDUTORA", "3", "15", "60")] }], aerobicos: [] },
       { id: "dC", nome: "Treino C · Ombros e core", blocos: [{ id: "dCb", bloco: "C", titulo: "", exercicios: [ex("dC1", "OMBRO DESENVOLVIMENTO HALTERES SENTADO", "3", "10", "16"), ex("dC2", "COSTAS REMADA HALTERES PRANCHA", "3", "12", "14")] }], aerobicos: [] }
     ];

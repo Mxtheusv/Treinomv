@@ -73,7 +73,20 @@ export default async (req: Request, _context: Context) => {
         }
         enviados = eventos.length;
       }
-      return reply(200, { ok: true, enviados, apagados });
+      // Confere no próprio Intervals.icu quantos treinos do app ficaram na agenda.
+      let confirmados: number | null = null;
+      if (eventos.length) {
+        try {
+          const datas = eventos.map((e) => e.start_date_local.slice(0, 10)).sort();
+          const r = await fetch(base + "/events?oldest=" + datas[0] + "&newest=" + datas[datas.length - 1], { headers: { Authorization: auth, Accept: "application/json" }, signal: ctrl.signal });
+          if (r.ok) {
+            const lista: any = await r.json();
+            const ids = new Set(eventos.map((e) => e.external_id));
+            confirmados = Array.isArray(lista) ? lista.filter((ev: any) => ids.has(String(ev?.external_id ?? ""))).length : null;
+          }
+        } catch { /* conferência é só informativa */ }
+      }
+      return reply(200, { ok: true, enviados, apagados, confirmados });
     } catch (err: any) {
       if (err?.name === "AbortError") return reply(504, { error: "O Intervals.icu demorou demais." });
       return reply(502, { error: "Não consegui falar com o Intervals.icu agora." });

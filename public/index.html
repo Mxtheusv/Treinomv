@@ -19383,8 +19383,13 @@ function startApp() {
     return corrIntervalsPost(creds, { enviar: evs, apagar: apagar }).then(function (res) {
       relEnviando = false;
       if (!res.ok) { relEnvSave({ ts: Date.now(), hash: "", ids: ant.ids || [], erro: (res.j && res.j.error) || "sem resposta do Intervals.icu" }); return { ok: false, erro: (res.j && res.j.error) || "Não consegui enviar agora." }; }
-      relEnvSave({ ts: Date.now(), hash: hash, ids: ids, n: evs.length });
-      return { ok: true, n: evs.length };
+      var conf = res.j && typeof res.j.confirmados === "number" ? res.j.confirmados : null;
+      if (conf !== null && conf < evs.length) {
+        relEnvSave({ ts: Date.now(), hash: "", ids: ids, erro: "o Intervals.icu recebeu, mas só guardou " + conf + " de " + evs.length + " treinos" });
+        return { ok: false, erro: "O Intervals.icu recebeu, mas só guardou " + conf + " de " + evs.length + " treinos." };
+      }
+      relEnvSave({ ts: Date.now(), hash: hash, ids: ids, n: evs.length, conf: conf });
+      return { ok: true, n: evs.length, conf: conf };
     }).catch(function () { relEnviando = false; relEnvSave({ ts: Date.now(), hash: "", ids: ant.ids || [], erro: "sem conexão" }); return { ok: false, erro: "Sem conexão. Tente de novo." }; });
   }
   function corrRelogioCardHtml(c) {

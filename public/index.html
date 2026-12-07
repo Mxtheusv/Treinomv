@@ -547,6 +547,7 @@
   .rel-btns { display: flex; gap: 8px; margin-top: 10px; }
   .rel-btns .sa-cta-ghost { flex: 1; text-align: center; }
 
+  .rel-pill { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: rgba(22,163,74,.16); color: #22c55e; font-size: 11px; letter-spacing: .02em; vertical-align: middle; }
   .rel-ok { display: flex; flex-direction: column; gap: 4px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); border-radius: 14px; padding: 12px 14px; margin: 8px 0 6px; }
   .rel-ok b { color: #22c55e; font-size: 16px; }
   .rel-ok span { font-size: 13px; color: var(--sa-text-muted); }
@@ -19401,10 +19402,10 @@ function startApp() {
       var d = new Date(env.ts), hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
       linha = (env.n ? env.n + (env.n === 1 ? " treino enviado" : " treinos enviados") : "Nenhum treino nos próximos 14 dias") + " · " + (wearLocalISO(env.ts) === todayISO() ? "hoje" : corrDM(wearLocalISO(env.ts))) + " às " + hh;
     }
-    return '<div class="sa-card rel-card"><div class="sa-card-inner"><div class="sa-mood-label">⌚ TREINO NO RELÓGIO</div>' +
+    return '<div class="sa-card rel-card"><div class="sa-card-inner"><div class="sa-mood-label">⌚ TREINO NO RELÓGIO <span class="rel-pill">✓ Conectado</span></div>' +
       '<div class="rel-t">Seus treinos dos próximos 14 dias vão para o relógio pelo Intervals.icu.</div>' +
       '<div class="sa-corr-ss" id="relStatus">' + escapeHtml(linha) + '</div>' +
-      '<div class="rel-btns"><button type="button" class="sa-cta-ghost" data-rel-enviar="1">Enviar agora</button><button type="button" class="sa-cta-ghost" data-rel-conectar="1">Como ligar no relógio</button></div></div></div>';
+      '<div class="rel-btns"><button type="button" class="sa-cta-ghost" data-rel-enviar="1">Enviar agora</button><button type="button" class="sa-cta-ghost" data-rel-conectar="1">Ver conexão</button></div></div></div>';
   }
   // Sem o ritmo de limiar (Threshold Pace) configurado no Intervals.icu, o Garmin recebe o
   // treino só como texto, sem os passos. Mostra ao aluno o valor que ele deve colocar.

@@ -547,6 +547,12 @@
   .rel-btns { display: flex; gap: 8px; margin-top: 10px; }
   .rel-btns .sa-cta-ghost { flex: 1; text-align: center; }
 
+  .rel-ok { display: flex; flex-direction: column; gap: 4px; background: rgba(22,163,74,.14); border: 1px solid rgba(22,163,74,.45); border-radius: 14px; padding: 12px 14px; margin: 8px 0 6px; }
+  .rel-ok b { color: #22c55e; font-size: 16px; }
+  .rel-ok span { font-size: 13px; color: var(--sa-text-muted); }
+  /* X de fechar em toda janela (colocado sozinho pelo observador de janelas) */
+  .ov-x { position: sticky; top: 6px; float: right; z-index: 5; width: 36px; height: 36px; margin: -4px -4px 0 10px; border-radius: 50%; border: 0; background: rgba(127,127,127,.22); color: inherit; font-size: 20px; line-height: 36px; text-align: center; cursor: pointer; padding: 0; }
+  .ov-x:active { transform: scale(.92); }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
   .scroll-hint { display: none; margin-top: 6px; }
 
@@ -19413,13 +19419,19 @@ function startApp() {
     var overlay = document.createElement("div");
     overlay.className = "sa-modal-overlay"; overlay.id = "saModalOverlay";
     var creds = corrIntervalsLoad();
-    overlay.innerHTML = '<div class="sa-modal"><h3 class="sa-display">Treino no relógio</h3>' +
-      '<p class="sa-modal-sub">O app manda seus treinos de corrida para o Intervals.icu (site gratuito), e ele entrega no relógio. Configura uma vez só.</p>' +
+    var env = relEnvLoad();
+    var passos =
       '<div class="sa-brand-row"><strong>1</strong><span>Crie a conta em <em>intervals.icu</em>.' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
       '<div class="sa-brand-row"><strong>2</strong><span>Em <em>Settings → Connections</em>, conecte o seu relógio e <b>marque “Upload planned workouts”</b>:<br>• <b>Garmin</b>, <b>Coros</b>, <b>Suunto</b> ou <b>Wahoo</b>: direto ali.<br>• <b>Apple Watch</b>: instale o app <em>Intervals.icu Companion</em> no iPhone e entre com a mesma conta.</span></div>' +
       '<div class="sa-brand-row"><strong>3</strong><span>Em <em>Settings → Developer Settings</em>, gere a <em>API key</em> e cole aqui no app junto com o seu ID (algo como <em>i123456</em>).' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
       relLimiarPassoHtml() +
-      '<div class="sa-brand-row"><strong>5</strong><span>Pronto: no dia, o treino aparece na agenda de treinos do relógio, já com os tiros e o ritmo de cada trecho.</span></div>' +
+      '<div class="sa-brand-row"><strong>5</strong><span>Pronto: no dia, o treino aparece na agenda de treinos do relógio, já com os tiros e o ritmo de cada trecho.</span></div>';
+    var topo = creds && creds.athleteId
+      ? '<div class="rel-ok"><b>✓ Relógio conectado</b><span>Intervals.icu · ' + escapeHtml(creds.athleteId) + (env && env.ts && !env.erro ? ' · último envio ' + (wearLocalISO(env.ts) === todayISO() ? "hoje" : corrDM(wearLocalISO(env.ts))) : '') + '</span></div>' +
+        '<p class="sa-modal-sub">Se o treino chegou no relógio só como texto, sem os passos, confira o item 4.</p>' +
+        '<details class="sa-import-help"><summary>Ver o passo a passo</summary>' + passos + '</details>'
+      : '<p class="sa-modal-sub">O app manda seus treinos de corrida para o Intervals.icu (site gratuito), e ele entrega no relógio. Configura uma vez só.</p>' + passos;
+    overlay.innerHTML = '<div class="sa-modal"><h3 class="sa-display">Treino no relógio</h3>' + topo +
       '<button type="button" class="sa-cta sa-corr-cta" id="relAbrirIntervals">' + (creds ? "Trocar ID ou chave" : "Colar meu ID e a chave") + '</button>' +
       '<button type="button" class="sa-cta-ghost" id="relFechar" style="width:100%;margin-top:8px">Fechar</button></div>';
     document.body.appendChild(overlay);
@@ -20964,6 +20976,45 @@ function startApp() {
           Array.prototype.forEach.call(m.addedNodes || [], function (n) { if (n.nodeType === 1 && n.matches && n.matches(SEL) && !saiu[chave(n)]) anima(n); });
         });
       }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["hidden"], attributeOldValue: true });
+    };
+    if (document.body) iniciar(); else document.addEventListener("DOMContentLoaded", iniciar);
+  })();
+  // Toda janela ganha um X para fechar. Fecha pelo caminho que a própria janela já usa
+  // (toque fora ou o botão Fechar/Voltar dela); se não tiver, remove a janela.
+  (function xEmTodaJanela() {
+    if (!window.MutationObserver) return;
+    var SEL = ".sa-modal-overlay, .av-ov, .tec-ov, .tr-bell-ov, .ch-ov, .xp-ov, .cm-lb";
+    var temX = function (painel) {
+      return Array.prototype.some.call(painel.querySelectorAll("button, [role=button]"), function (b) {
+        var t = (b.textContent || "").trim(); var al = (b.getAttribute("aria-label") || "") + (b.getAttribute("title") || "");
+        return t === "×" || t === "✕" || t === "✖" || t === "✖️" || /^fechar$/i.test(al);
+      });
+    };
+    var fecha = function (ov) {
+      try { ov.dispatchEvent(new MouseEvent("click", { bubbles: true })); } catch (e) {}
+      if (!ov.isConnected) return;
+      var b = Array.prototype.filter.call(ov.querySelectorAll("button"), function (x) { return !x.classList.contains("ov-x") && /^(fechar|voltar|agora não|depois|cancelar|←\s*voltar)$/i.test((x.textContent || "").trim()); })[0];
+      if (b) { b.click(); if (!ov.isConnected) return; }
+      ov.remove();
+    };
+    var poe = function (ov) {
+      var painel = ov.firstElementChild;
+      if (!painel || painel.querySelector(".ov-x") || temX(painel)) return;
+      var x = document.createElement("button");
+      x.type = "button"; x.className = "ov-x"; x.setAttribute("aria-label", "Fechar"); x.textContent = "✕";
+      x.addEventListener("click", function (e) { e.stopPropagation(); fecha(ov); });
+      painel.insertBefore(x, painel.firstChild);
+    };
+    var iniciar = function () {
+      new MutationObserver(function (lista) {
+        lista.forEach(function (m) {
+          Array.prototype.forEach.call(m.addedNodes || [], function (n) {
+            if (n.nodeType !== 1) return;
+            if (n.matches && n.matches(SEL)) poe(n);
+            else if (n.closest) { var ov = n.closest(SEL); if (ov) poe(ov); }
+          });
+        });
+      }).observe(document.body, { childList: true, subtree: true });
     };
     if (document.body) iniciar(); else document.addEventListener("DOMContentLoaded", iniciar);
   })();

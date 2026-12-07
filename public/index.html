@@ -18199,7 +18199,8 @@ function startApp() {
         if (D >= 5 && !isTaper && !isStep && phase !== "base") qB = CORR_TPL.fartlek(6, 1, 2);
         var easySlots = D - 1 - 1 - (qB ? 1 : 0);
         var rem = V - longM - corrSomaMin(qA) - (qB ? corrSomaMin(qB) : 0);
-        var each = corrClamp(corrRound5(rem / Math.max(1, easySlots)), 20, 75);
+        // O treino leve nunca passa de ~80% do longão (com 3 dias por semana sobrava um treino leve maior que o longão).
+        var each = corrClamp(corrRound5(rem / Math.max(1, easySlots)), 20, Math.max(20, Math.min(75, corrRound5(longM * 0.8))));
         var slots = [], easyCount = 0;
         for (k = 0; k < D - 1; k++) {
           if (k === 1) slots.push(qA);

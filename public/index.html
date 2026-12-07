@@ -19308,15 +19308,24 @@ function startApp() {
     if (!mm) return ss + " s";
     return mm + (ss ? ":" + String(ss).padStart(2, "0") : "") + " min";
   }
-  function relLinhaTxt(c, p) {
+  // Tipo de cada passo no relógio (Garmin mostra a cor e o nome certo):
+  // aquecimento, tiro, recuperação, desaquecimento ou corrida.
+  function relIntensidade(p, naRep) {
+    if (p.rotulo === "Aquecimento") return "warmup";
+    if (p.rotulo === "Desaquecimento") return "cooldown";
+    if (naRep && (p.rotulo === "Trote" || p.rotulo === "Caminhada" || p.z === "W")) return "recovery";
+    if (naRep) return "interval";
+    return "active";
+  }
+  function relLinhaTxt(c, p, naRep) {
     var a = relAlvo(c, p.z, p.rotulo);
-    return "- " + p.rotulo + " " + relDurTxt(p) + (a ? " " + relFmtPace(a[0]) + "-" + relFmtPace(a[1]) + "/km Pace" : "");
+    return "- " + p.rotulo + " " + relDurTxt(p) + (a ? " " + relFmtPace(a[0]) + "-" + relFmtPace(a[1]) + "/km Pace" : "") + " intensity=" + relIntensidade(p, naRep);
   }
   function corrTextoIntervals(c, s) {
     var partes = [];
     corrPassosRelogio(s).forEach(function (e) {
-      if (e.rep) partes.push("\n" + e.rep + "x\n" + e.passos.map(function (p) { return relLinhaTxt(c, p); }).join("\n") + "\n");
-      else partes.push(relLinhaTxt(c, e));
+      if (e.rep) partes.push("\n" + e.rep + "x\n" + e.passos.map(function (p) { return relLinhaTxt(c, p, true); }).join("\n") + "\n");
+      else partes.push(relLinhaTxt(c, e, false));
     });
     return partes.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
@@ -19390,6 +19399,15 @@ function startApp() {
       '<div class="sa-corr-ss" id="relStatus">' + escapeHtml(linha) + '</div>' +
       '<div class="rel-btns"><button type="button" class="sa-cta-ghost" data-rel-enviar="1">Enviar agora</button><button type="button" class="sa-cta-ghost" data-rel-conectar="1">Como ligar no relógio</button></div></div></div>';
   }
+  // Sem o ritmo de limiar (Threshold Pace) configurado no Intervals.icu, o Garmin recebe o
+  // treino só como texto, sem os passos. Mostra ao aluno o valor que ele deve colocar.
+  function relLimiarPassoHtml() {
+    var s = student(), c = s && s.corrida, r = c ? corrPaceRange(c, "T") : null;
+    var val = r ? relFmtPace((r[0] + r[1]) / 2) + "/km" : "";
+    return '<div class="sa-brand-row"><strong>4</strong><span>Em <em>Settings</em>, na parte de <b>Run</b> (corrida), preencha o <b>Threshold Pace</b>' +
+      (val ? ' com <b>' + val + '</b> (o seu ritmo de limiar)' : ' com o seu ritmo de limiar (ritmo T)') +
+      '. Sem isso o relógio recebe o treino sem os passos.</span></div>';
+  }
   function saOpenRelogioAjuda() {
     var old = document.getElementById("saModalOverlay"); if (old) old.remove();
     var overlay = document.createElement("div");
@@ -19400,7 +19418,8 @@ function startApp() {
       '<div class="sa-brand-row"><strong>1</strong><span>Crie a conta em <em>intervals.icu</em>.' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
       '<div class="sa-brand-row"><strong>2</strong><span>Em <em>Settings → Connections</em>, conecte o seu relógio e <b>marque “Upload planned workouts”</b>:<br>• <b>Garmin</b>, <b>Coros</b>, <b>Suunto</b> ou <b>Wahoo</b>: direto ali.<br>• <b>Apple Watch</b>: instale o app <em>Intervals.icu Companion</em> no iPhone e entre com a mesma conta.</span></div>' +
       '<div class="sa-brand-row"><strong>3</strong><span>Em <em>Settings → Developer Settings</em>, gere a <em>API key</em> e cole aqui no app junto com o seu ID (algo como <em>i123456</em>).' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
-      '<div class="sa-brand-row"><strong>4</strong><span>Pronto: no dia, o treino aparece na agenda de treinos do relógio, já com os tiros e o ritmo de cada trecho.</span></div>' +
+      relLimiarPassoHtml() +
+      '<div class="sa-brand-row"><strong>5</strong><span>Pronto: no dia, o treino aparece na agenda de treinos do relógio, já com os tiros e o ritmo de cada trecho.</span></div>' +
       '<button type="button" class="sa-cta sa-corr-cta" id="relAbrirIntervals">' + (creds ? "Trocar ID ou chave" : "Colar meu ID e a chave") + '</button>' +
       '<button type="button" class="sa-cta-ghost" id="relFechar" style="width:100%;margin-top:8px">Fechar</button></div>';
     document.body.appendChild(overlay);

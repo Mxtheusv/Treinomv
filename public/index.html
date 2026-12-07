@@ -19377,7 +19377,9 @@ function startApp() {
     var evs = corrEventosRelogio(c), ant = relEnvLoad() || {}, hash = relHash(JSON.stringify(evs));
     if (!forcar && ant.hash === hash && ant.ts && Date.now() - ant.ts < 20 * 3600000 && !ant.erro) return Promise.resolve(null);
     var ids = evs.map(function (e) { return e.external_id; });
-    var apagar = (ant.ids || []).filter(function (x) { return ids.indexOf(x) === -1; });
+    // "Enviar agora" recria os treinos (apaga e manda de novo): assim o Intervals.icu repassa
+    // ao relógio mesmo quando só mudou algo do lado dele (ex.: o ritmo de limiar).
+    var apagar = forcar ? (ant.ids || []).concat(ids).filter(function (x, i, a) { return a.indexOf(x) === i; }) : (ant.ids || []).filter(function (x) { return ids.indexOf(x) === -1; });
     if (!evs.length && !apagar.length) { relEnvSave({ ts: Date.now(), hash: hash, ids: [], n: 0 }); return Promise.resolve({ ok: true, n: 0 }); }
     relEnviando = true;
     var rT = corrPaceRange(c, "T"), limiar = rT ? Math.round((rT[0] + rT[1]) / 2 * 60) : null;

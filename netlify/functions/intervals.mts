@@ -62,6 +62,26 @@ export default async (req: Request, _context: Context) => {
         if (r.status === 401 || r.status === 403) return reply(401, { error: "O Intervals.icu recusou o ID ou a chave. Confira os dois." });
         if (r.ok) { try { const j: any = await r.json(); apagados = Number(j?.eventsDeleted ?? j) || 0; } catch { /* resposta sem corpo */ } }
       }
+      // Sem ritmo de limiar (threshold pace) na corrida, o Intervals.icu manda o treino para o
+      // Garmin só como texto. Se o aluno ainda não preencheu, preenche com o limiar da planilha.
+      let limiarAjustado = false;
+      const limiarSeg = Number(input?.limiar);
+      if (eventos.length && limiarSeg >= 150 && limiarSeg <= 600) {
+        try {
+          const r = await fetch(base + "/sport-settings", { headers: { Authorization: auth, Accept: "application/json" }, signal: ctrl.signal });
+          if (r.ok) {
+            const lista: any = await r.json();
+            const run = Array.isArray(lista) ? lista.find((x: any) => Array.isArray(x?.types) && x.types.includes("Run")) : null;
+            if (run && run.id != null && !(Number(run.threshold_pace) > 0)) {
+              const p = await fetch(base + "/sport-settings/" + encodeURIComponent(String(run.id)), {
+                method: "PUT", headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({ threshold_pace: Math.round((1000 / limiarSeg) * 1000) / 1000 }), signal: ctrl.signal,
+              });
+              limiarAjustado = p.ok;
+            }
+          }
+        } catch { /* se não der, o aluno preenche à mão */ }
+      }
       let enviados = 0;
       if (eventos.length) {
         const r = await fetch(base + "/events/bulk?upsert=true", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(eventos), signal: ctrl.signal });
@@ -86,7 +106,7 @@ export default async (req: Request, _context: Context) => {
           }
         } catch { /* conferência é só informativa */ }
       }
-      return reply(200, { ok: true, enviados, apagados, confirmados });
+      return reply(200, { ok: true, enviados, apagados, confirmados, limiarAjustado });
     } catch (err: any) {
       if (err?.name === "AbortError") return reply(504, { error: "O Intervals.icu demorou demais." });
       return reply(502, { error: "Não consegui falar com o Intervals.icu agora." });

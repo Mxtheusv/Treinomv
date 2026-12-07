@@ -19380,7 +19380,8 @@ function startApp() {
     var apagar = (ant.ids || []).filter(function (x) { return ids.indexOf(x) === -1; });
     if (!evs.length && !apagar.length) { relEnvSave({ ts: Date.now(), hash: hash, ids: [], n: 0 }); return Promise.resolve({ ok: true, n: 0 }); }
     relEnviando = true;
-    return corrIntervalsPost(creds, { enviar: evs, apagar: apagar }).then(function (res) {
+    var rT = corrPaceRange(c, "T"), limiar = rT ? Math.round((rT[0] + rT[1]) / 2 * 60) : null;
+    return corrIntervalsPost(creds, { enviar: evs, apagar: apagar, limiar: limiar }).then(function (res) {
       relEnviando = false;
       if (!res.ok) { relEnvSave({ ts: Date.now(), hash: "", ids: ant.ids || [], erro: (res.j && res.j.error) || "sem resposta do Intervals.icu" }); return { ok: false, erro: (res.j && res.j.error) || "Não consegui enviar agora." }; }
       var conf = res.j && typeof res.j.confirmados === "number" ? res.j.confirmados : null;

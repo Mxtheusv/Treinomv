@@ -471,6 +471,21 @@ async function avisoReavaliacao(deps: Deps, now: number, antes: any, depois: any
     await avisa(deps, now, ["trainer"], "📋 " + nomeCurto(depois.nome) + " respondeu a reavaliação", limpaTexto(partes.join(" · ") || "Veja as respostas no painel", 150), "reav");
   } catch { /* nunca derruba o salvamento */ }
 }
+// O personal salva o plano várias vezes enquanto edita (salvamento automático). Sem limite, cada salvamento virava
+// um aviso no celular do aluno. Aviso de treino: no máximo 1 a cada 3 h por aluno ("treino novo": 30 min).
+const AVISO_TREINO_KEY = "avisos-treino";
+const AVISO_TREINO_JANELA: Record<string, number> = { treino: 3 * 3600_000, "treino-novo": 30 * 60_000 };
+async function avisaTreinoLimitado(deps: Deps, now: number, slug: string, tag: "treino" | "treino-novo", titulo: string, corpo: string): Promise<void> {
+  let mapa: Record<string, { treino?: number; "treino-novo"?: number }> = {};
+  try { const v = await deps.kv.get(AUTH_STORE, AVISO_TREINO_KEY); if (v && typeof v === "object") mapa = v; } catch { /* sem histórico */ }
+  const ult = mapa[slug] || {};
+  // Treino novo avisa mesmo logo depois de um "atualizado"; "atualizado" não vem logo depois de um "treino novo".
+  const ref = tag === "treino" ? Math.max(Number(ult.treino) || 0, Number(ult["treino-novo"]) || 0) : Number(ult["treino-novo"]) || 0;
+  if (now - ref < AVISO_TREINO_JANELA[tag]) return;
+  mapa[slug] = { ...ult, [tag]: now };
+  try { await deps.kv.set(AUTH_STORE, AVISO_TREINO_KEY, mapa); } catch { /* segue mesmo assim */ }
+  await avisa(deps, now, [slug], titulo, corpo, tag);
+}
 // Compara o banco antes/depois do salvamento do personal e avisa o aluno: nova meta ou treino atualizado.
 async function avisosDeCadastro(deps: Deps, now: number, antes: Record<string, any>, depois: Record<string, any>): Promise<void> {
   try {
@@ -493,10 +508,10 @@ async function avisosDeCadastro(deps: Deps, now: number, antes: Record<string, a
       if (planosNovos.length) {
         const p = planosNovos[0];
         const n = Array.isArray(p.treinos) ? p.treinos.length : 0;
-        await avisa(deps, now, [slug], "Você tem treino novo", limpaTexto((p.microciclo || p.label || "Novo plano") + " · " + n + (n === 1 ? " treino" : " treinos") + ". Bora treinar! 💪", 160), "treino-novo");
+        await avisaTreinoLimitado(deps, now, slug, "treino-novo", "Você tem treino novo", limpaTexto((p.microciclo || p.label || "Novo plano") + " · " + n + (n === 1 ? " treino" : " treinos") + ". Bora treinar! 💪", 160));
       } else if (treinosNovos.length) {
-        await avisa(deps, now, [slug], "Você tem treino novo", "Novo treino: " + treinosNovos.slice(0, 2).join(" e ") + (treinosNovos.length > 2 ? " e mais " + (treinosNovos.length - 2) : "") + ". Bora! 💪", "treino-novo");
-      } else if ((Number(d.treinoAtualizadoEm) || 0) > (Number(a.treinoAtualizadoEm) || 0)) await avisa(deps, now, [slug], "Seu treino foi atualizado", "Dê uma olhada nas mudanças.", "treino");
+        await avisaTreinoLimitado(deps, now, slug, "treino-novo", "Você tem treino novo", "Novo treino: " + treinosNovos.slice(0, 2).join(" e ") + (treinosNovos.length > 2 ? " e mais " + (treinosNovos.length - 2) : "") + ". Bora! 💪");
+      } else if ((Number(d.treinoAtualizadoEm) || 0) > (Number(a.treinoAtualizadoEm) || 0)) await avisaTreinoLimitado(deps, now, slug, "treino", "Seu treino foi atualizado", "Dê uma olhada nas mudanças.");
     }
   } catch { /* nunca derruba o salvamento */ }
 }

@@ -532,6 +532,21 @@
   .aero-fase-row select[data-field="fase-zona"] { flex: 1 1 110px; min-width: 100px; }
   .aero-fase-row input[data-field="fase-ref"] { flex: 1 1 110px; min-width: 100px; }
 
+  /* ---------- Treino de corrida no relógio ---------- */
+  .rel-prev { margin: 10px 0 4px; font-size: 13px; }
+  .rel-prev summary { cursor: pointer; font-weight: 700; color: var(--sa-accent-text, var(--blue-deep)); padding: 4px 0; }
+  .rel-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+  .rel-p { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 10px; background: var(--sa-panel-2, #eef1f9); border: 1px solid var(--sa-border-soft, rgba(0,0,0,.06)); font-size: 13.5px; color: var(--sa-text, var(--ink)); }
+  .rel-p .rel-n { flex: 1; min-width: 0; font-weight: 600; }
+  .rel-p b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .rel-p .rel-a { font-size: 12px; color: var(--sa-text-muted, var(--ink-soft)); white-space: nowrap; font-variant-numeric: tabular-nums; min-width: 86px; text-align: right; }
+  .rel-rep { display: flex; gap: 6px; align-items: stretch; }
+  .rel-rep-h { flex: none; width: 42px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: #0f1730; color: #ffd27a; font: 800 italic 18px/1 "Barlow Condensed", "Saira Condensed", sans-serif; }
+  .rel-rep-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+  .rel-card .rel-t { font-weight: 700; font-size: 15px; color: var(--sa-text); margin: 4px 0 4px; line-height: 1.35; }
+  .rel-btns { display: flex; gap: 8px; margin-top: 10px; }
+  .rel-btns .sa-cta-ghost { flex: 1; text-align: center; }
+
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
   .scroll-hint { display: none; margin-top: 6px; }
 
@@ -8781,11 +8796,40 @@ function startApp() {
     if (o.cansado && r.acao === "subir") r = { acao: "manter", kg: kg, por: "Pelo último treino daria para subir, mas hoje você marcou que está cansado. Mantenha " + fmtKgNum(kg) + " kg e sobe na próxima.", cansado: true };
     return r;
   }
+  // Última carga do aluno num exercício, buscando no histórico pelo nome (ignora acento e
+  // ordem das palavras), em qualquer treino ou plano. Serve para quando o personal troca o
+  // treino: o exercício novo começa vazio, mas o aluno vê o que fez da última vez.
+  function ultimaCargaAluno(s, ex) {
+    if (!s || !ex || !ex.nome) return null;
+    var k = exChaveSolta(ex.nome), ss = s.sessoes || [];
+    for (var i = ss.length - 1; i >= 0; i--) {
+      var linhas = (ss[i].cargasLog || []).filter(function (c) { return exChaveSolta(c.exercicio) === k && String(c.valor || "").trim(); });
+      if (!linhas.length) continue;
+      var porSerie = {};
+      linhas.forEach(function (c) { var m = /^S(\d+)$/i.exec(String(c.serie || "")); if (m) porSerie[parseInt(m[1], 10) - 1] = String(c.valor).trim(); });
+      var vals = linhas.map(function (c) { return String(c.valor).trim(); });
+      return { porSerie: porSerie, vals: vals, date: ss[i].date || "", mesmoTreino: false };
+    }
+    return null;
+  }
+  function ultimaCargaHtml(s, ex, isComp) {
+    if (isComp || !isStudentView()) return "";
+    var cg = ex.cargas || {};
+    if (Object.keys(cg).some(function (q) { return String(cg[q] || "").trim(); })) return "";
+    var u = ultimaCargaAluno(s, ex);
+    if (!u) return "";
+    var unicos = u.vals.filter(function (v, i, a) { return a.indexOf(v) === i; });
+    var txt = unicos.length === 1 ? unicos[0] + " kg" + (u.vals.length > 1 ? " nas " + u.vals.length + " séries" : "") : u.vals.join(" · ") + " kg";
+    var dm = u.date ? u.date.slice(8, 10) + "/" + u.date.slice(5, 7) : "";
+    return '<div class="ex-load-note sa-ultima">🕘 Da última vez: <strong>' + escapeHtml(txt) + '</strong>' + (dm ? ' <span class="ex-load-when">· ' + dm + '</span>' : '') + '</div>';
+  }
   function sugestaoCargaDados(ex) {
     var nome = ((ex && ex.nome) || "").trim();
     var s = nome ? student() : null;
     if (!s) return null;
-    var k = normNome(nome), ss = s.sessoes || [], ultima = null;
+    var kSolta = exChaveSolta(nome), ss = s.sessoes || [], ultima = null;
+    var normNome = function (n) { return exChaveSolta(n); }; // casa também nomes com acento/ordem diferentes
+    var k = kSolta;
     for (var i = ss.length - 1; i >= 0; i--) {
       if ((ss[i].cargasLog || []).some(function (c) { return normNome(c.exercicio) === k; })) { ultima = ss[i]; break; }
     }
@@ -13075,6 +13119,8 @@ function startApp() {
           // série.
           var setCount = data.isComp ? 1 : saExSetCount(ex);
           var setsHtml = "";
+          var ultimaHtml = ultimaCargaHtml(s, ex, data.isComp);
+          var ultimaU = ultimaHtml ? ultimaCargaAluno(s, ex) : null;
           var touchedCountForEx = 0;
           for (var i = 0; i < setCount; i++) {
             var val = data.isComp ? (ex.carga || "") : (ex.cargas ? (ex.cargas["s" + (i + 1)] || "") : "");
@@ -13100,7 +13146,7 @@ function startApp() {
             var repSerie = data.isComp ? "" : tecRepDaSerie(ex, i);
             setsHtml += '<div class="sa-set-cell' + (touched ? " done" : "") + (dropN ? " sa-set-drop" : "") + '">' +
               '<span class="sa-set-tag">' + (data.isComp ? "CARGA" : ("S" + (i + 1) + (repSerie ? " · " + escapeHtml(repSerie) : ""))) + '</span>' +
-              '<input class="sa-set-input" inputmode="decimal" autocomplete="off" placeholder="kg" value="' + escapeAttr(val) + '" data-carga-ex="' + escapeAttr(ex.id) + '" data-carga-idx="' + i + '">' +
+              '<input class="sa-set-input" inputmode="decimal" autocomplete="off" placeholder="' + escapeAttr(ultimaU ? (ultimaU.porSerie[i] || ultimaU.vals[ultimaU.vals.length - 1]) + " kg" : "kg") + '" value="' + escapeAttr(val) + '" data-carga-ex="' + escapeAttr(ex.id) + '" data-carga-idx="' + i + '">' +
               dropsHtml + '</div>';
           }
           // Exercise has a video in the Acervo -> a big, obvious button right
@@ -13160,7 +13206,7 @@ function startApp() {
           cardsHtml.push('<div class="sa-ex-card">' +
             '<div class="sa-ex-head"><span class="sa-ex-name">' + escapeHtml(ex.nome || "(exercício)") + '</span><div class="sa-ex-actions"><span class="sa-info-slot">' + infoHtml + timerHtml + '</span>' + checkBtnHtml + '</div></div>' +
             (chainBadgeHtml || badgesHtml ? '<div class="sa-ex-badges">' + chainBadgeHtml + badgesHtml + '</div>' : '') +
-            sugestaoCargaNote(ex) +
+            ultimaHtml + sugestaoCargaNote(ex) +
             (ex.tecnica && tecInfo(ex.tecnica) ? '<div class="sa-tec"><div class="sa-tec-l"><span class="sa-tec-t">⚡ ' + escapeHtml(tecInfo(ex.tecnica).nome.toUpperCase()) + '</span>' +
               ((ex.tecnicaDet || tecInfo(ex.tecnica).det) ? '<span class="sa-tec-d">' + escapeHtml(ex.tecnicaDet || tecInfo(ex.tecnica).det) + '</span>' : '') + '</div>' +
               '<button type="button" class="sa-tec-btn" data-tec="' + ex.tecnica + '" data-tec-det="' + escapeAttr(ex.tecnicaDet || "") + '">Como fazer</button></div>' : '') +
@@ -17714,6 +17760,12 @@ function startApp() {
         if (!sess) return;
         if (!sess.touchedSets) sess.touchedSets = {};
         var turningOn = !btn.classList.contains("checked");
+        // Exercício novo (treino trocado) com a carga da última vez no fundo da série: o ✓ usa essa carga.
+        var cardPre = btn.closest(".sa-ex-card");
+        if (turningOn && cardPre) Array.prototype.forEach.call(cardPre.querySelectorAll("input[data-carga-ex]"), function (inp) {
+          var m = /^(\d+(?:[.,]\d+)?) kg$/.exec(inp.placeholder || "");
+          if (!inp.value && m) { inp.value = m[1]; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+        });
         for (var i = 0; i < setCount; i++) { sess.touchedSets[exId + ":" + i] = turningOn; }
         btn.classList.toggle("checked", turningOn);
         var card = btn.closest(".sa-ex-card");
@@ -18572,7 +18624,7 @@ function startApp() {
       '<div class="corr-bar" data-bar>' + corrBarHtml(s) + '</div>' +
       '<div class="corr-sess-foot"><span data-foot>' + corrFootTxt(c, s) + '</span>' +
       (ro ? '' : '<span class="corr-sess-btns"><label class="corr-chk"><input type="checkbox" data-f="prova"' + (s.prova ? " checked" : "") + '> prova/teste</label><button type="button" class="btn-secondary corr-small" data-add="1">+ Trecho</button><button type="button" class="btn-secondary corr-small" data-rm-sess="1">Remover sessão</button></span>') +
-      '</div></div>';
+      '</div><details class="rel-prev"><summary>⌚ Como fica no relógio do aluno</summary>' + corrRelogioPreviaHtml(c, s) + '<p class="corr-note">Para virar repetição no relógio, escreva o trecho forte como <b>6× 2\' …</b> ou <b>10× 400 m …</b> e o trote logo abaixo como <b>5× 2\' trote</b> (ou <b>10× 200 m trote</b>).</p></details></div>';
   }
   function corrRenderSessions(c) {
     var el = document.getElementById("corrSessions"); if (!el) return;
@@ -18883,7 +18935,9 @@ function startApp() {
       }
       sessHtml = '<div class="sa-card"><div class="sa-card-inner"><div class="sa-corr-title sa-display">' + escapeHtml(sess.nome) + '</div>' +
         '<div class="sa-corr-meta"><span><b>' + escapeHtml(corrFmtMin(st.tot)) + '</b> no total</span>' + (c.vdot ? '<span>≈ <b>' + st.km.toFixed(1).replace(".", ",") + ' km</b></span>' : '') + '<span>forte <b>' + escapeHtml(corrFmtMin(st.hard)) + '</b></span></div>' +
-        '<div class="sa-corr-prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' + stepsHtml + closing + '</div></div>';
+        '<div class="sa-corr-prog" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' + stepsHtml +
+        (corrPassosRelogio(sess).length ? '<details class="rel-prev"><summary>⌚ Como fica no relógio</summary>' + corrRelogioPreviaHtml(c, sess) + '</details>' : '') +
+        closing + '</div></div>';
     } else {
       sessHtml = '<div class="sa-card"><div class="sa-card-inner sa-empty">Sem treinos nesta semana.</div></div>';
     }
@@ -18908,7 +18962,7 @@ function startApp() {
       '<div><b>Semana ' + w + ' de ' + c.semanasN + '</b><span>' + escapeHtml(corrIsRecup(c, w) ? "Recuperação" : f.nome) + ' · ' + escapeHtml(corrDM(corrSessDate(c, w, { dow: 1 }))) + ' a ' + escapeHtml(corrDM(corrSessDate(c, w, { dow: 7 }))) + (w === cur ? ' · semana atual' : '') + '</span></div>' +
       '<button type="button" data-corr-week="1" aria-label="Próxima semana"' + (w >= c.semanasN ? " disabled" : "") + '>›</button></div>' +
       (corrIsRecup(c, w) ? '<div class="sa-corr-banner">Semana de recuperação: menos volume de propósito. Seu corpo assimila o que já treinou.</div>' : '') +
-      '<div class="sa-corr-days">' + days + '</div>' + sessHtml + cd + zonesHtml +
+      '<div class="sa-corr-days">' + days + '</div>' + sessHtml + corrRelogioCardHtml(c) + cd + zonesHtml +
       '<button type="button" class="sa-cta-ghost" id="corrBtnIntervals" style="width:100%;text-align:center">🔄 Sincronizar com o Intervals.icu</button>' +
       '</div>';
   }
@@ -18928,6 +18982,17 @@ function startApp() {
       var w = state.corrWeekView || corrSemanaExibida(c), sess = corrSessaoSelecionada(c, w), t;
       if ((t = e.target.closest("[data-corr-week]"))) { state.corrWeekView = corrClamp(w + parseInt(t.getAttribute("data-corr-week"), 10), 1, c.semanasN); state.corrSessId = null; renderStudentApp(); return; }
       if ((t = e.target.closest("[data-corr-sess]"))) { state.corrSessId = t.getAttribute("data-corr-sess"); renderStudentApp(); return; }
+      if (e.target.closest("[data-rel-conectar]")) { saOpenRelogioAjuda(); return; }
+      if ((t = e.target.closest("[data-rel-enviar]"))) {
+        var stEl = document.getElementById("relStatus"); t.disabled = true; if (stEl) stEl.textContent = "Enviando…";
+        corrRelogioEnviar(true).then(function (r) {
+          t.disabled = false;
+          if (!r) return;
+          if (stEl) stEl.textContent = r.ok ? (r.n ? r.n + (r.n === 1 ? " treino enviado" : " treinos enviados") + " · agora" : "Nenhum treino nos próximos 14 dias") : "Não foi: " + r.erro;
+          if (r.ok) showToast(r.n ? "⌚ Treinos enviados para o relógio" : "Nada para enviar nos próximos 14 dias");
+        });
+        return;
+      }
       if (!sess) return;
       if ((t = e.target.closest("[data-corr-step]"))) {
         var i = parseInt(t.getAttribute("data-corr-step"), 10), st = c.passos[sess.id] || (c.passos[sess.id] = {});
@@ -19142,6 +19207,7 @@ function startApp() {
       if (corrAutoSyncRodando || !state.slug || !isStudentView() || state.atendimento || state.trainerPreview) return;
       var creds = corrIntervalsLoad(); if (!creds || !creds.athleteId || !creds.apiKey) return;
       if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+      corrRelogioEnviar(false).then(function (r) { if (r && state.saTab === "corrida") { var el = document.getElementById("relStatus"); if (el) el.textContent = r.ok ? (r.n ? r.n + (r.n === 1 ? " treino enviado" : " treinos enviados") + " · agora" : "Nenhum treino nos próximos 14 dias") : "Última tentativa falhou: " + r.erro; } });
       var u = corrIntervalsUltima();
       if (!forcar && u && u.ts && Date.now() - u.ts < 3600000) return;
       var s = student(); if (!s || s.sessaoEmAndamento) return;
@@ -19161,6 +19227,187 @@ function startApp() {
     } catch (e) { corrAutoSyncRodando = false; }
   }
   if (typeof document !== "undefined") document.addEventListener("visibilitychange", function () { if (document.visibilityState === "visible") setTimeout(function () { corrIntervalsAutoSync(false); }, 800); });
+  // ---------------------- Treino de corrida no relógio ----------------------
+  // Converte uma sessão da planilha de corrida (trechos d/m/z) em passos de
+  // relógio: tempo ou distância, alvo de ritmo pela zona e repetições. Os
+  // trechos "6× 2' forte" + "5× 2' trote" viram 5× (forte + trote) + 1 forte,
+  // e "4× 20" (rec. 40")" vira 4× (20 s + 40 s). O texto sai no formato de
+  // treino do Intervals.icu, que repassa para o relógio do aluno.
+  function relDur(txt) {
+    var m = /^(\d+(?:[.,]\d+)?)\s*('|"|min\b|s\b|km\b|m\b)/i.exec(String(txt || "").trim());
+    if (!m) return null;
+    var v = parseFloat(m[1].replace(",", ".")), u = m[2].toLowerCase();
+    if (!(v > 0)) return null;
+    if (u === "'" || u === "min") return { seg: Math.round(v * 60) };
+    if (u === '"' || u === "s") return { seg: Math.round(v) };
+    if (u === "km") return { metros: Math.round(v * 1000) };
+    return { metros: Math.round(v) };
+  }
+  function relParse(d) {
+    var t = String(d || "").trim(), m = /^(\d+)\s*[×x]\s*(.*)$/i.exec(t);
+    if (!m) return null;
+    var dur = relDur(m[2]);
+    if (!dur) return null;
+    var rec = /\(\s*rec\.?\s*([^)]*)\)/i.exec(m[2]);
+    return { n: parseInt(m[1], 10), dur: dur, rec: rec ? relDur(rec[1]) : null };
+  }
+  function relRotulo(d, z) {
+    var t = String(d || "").toLowerCase();
+    if (/desaquec/.test(t)) return "Desaquecimento";
+    if (/aquec/.test(t)) return "Aquecimento";
+    if (/trote|recupera/.test(t)) return "Trote";
+    if (/caminh/.test(t) && z === "W") return "Caminhada";
+    if (/long/.test(t)) return "Longão";
+    if (/prova/.test(t)) return "Ritmo de prova";
+    if (/tiro|progressiv/.test(t)) return "Tiro";
+    return ({ W: "Caminhada", E: "Leve", T: "Limiar", I: "Tiro", R: "Tiro curto", P: "Ritmo de prova" })[z] || "Corrida";
+  }
+  function relPasso(dur, z, rotulo) { return { seg: dur.seg || 0, metros: dur.metros || 0, z: z, rotulo: rotulo }; }
+  function corrPassosRelogio(s) {
+    var bl = (s && s.b) || [], out = [], i = 0;
+    while (i < bl.length) {
+      var b = bl[i], p = relParse(b.d);
+      if (p && p.n > 0) {
+        var work = relPasso(p.dur, b.z, relRotulo(b.d, b.z));
+        if (p.rec) { out.push({ rep: p.n, passos: [work, relPasso(p.rec, "E", "Trote")] }); i++; continue; }
+        var nb = bl[i + 1], q = nb ? relParse(nb.d) : null;
+        if (q && (nb.z === "E" || nb.z === "W") && (q.n === p.n || q.n === p.n - 1)) {
+          var rec = relPasso(q.dur, nb.z, relRotulo(nb.d, nb.z));
+          if (q.n === p.n) out.push({ rep: p.n, passos: [work, rec] });
+          else { if (q.n >= 1) out.push({ rep: q.n, passos: [work, rec] }); out.push(work); }
+          i += 2; continue;
+        }
+        out.push(p.n > 1 ? { rep: p.n, passos: [work] } : work);
+        i++; continue;
+      }
+      var min = Number(b.m) || 0;
+      if (min > 0) out.push(relPasso({ seg: Math.round(min * 60) }, b.z, relRotulo(b.d, b.z)));
+      i++;
+    }
+    return out;
+  }
+  function relFmtPace(minKm) { var sTot = Math.round(minKm * 60); return Math.floor(sTot / 60) + ":" + String(sTot % 60).padStart(2, "0"); }
+  // [lento, rápido] em min/km para o alvo do relógio; null = sem alvo de ritmo.
+  function relAlvo(c, z, rotulo) {
+    if (z === "W" || rotulo === "Trote") return null; // recuperação sem alerta de ritmo
+    var r = corrPaceRange(c, z);
+    if (!r) return null;
+    var fast = r[0], slow = r[1];
+    if (Math.abs(fast - slow) < 0.05) { fast -= 5 / 60; slow += 5 / 60; } // ritmo único vira faixa de ±5 s
+    return [slow, fast];
+  }
+  function relDurTxt(p) {
+    if (p.metros) return (Math.round(p.metros) / 1000).toString() + "km";
+    var sg = Math.round(p.seg || 0), mm = Math.floor(sg / 60), ss = sg % 60;
+    if (!mm) return ss + "s";
+    return mm + "m" + (ss ? String(ss).padStart(2, "0") : "");
+  }
+  function relDurBR(p) {
+    if (p.metros) return p.metros >= 1000 ? String(Math.round(p.metros / 100) / 10).replace(".", ",") + " km" : p.metros + " m";
+    var sg = Math.round(p.seg || 0), mm = Math.floor(sg / 60), ss = sg % 60;
+    if (!mm) return ss + " s";
+    return mm + (ss ? ":" + String(ss).padStart(2, "0") : "") + " min";
+  }
+  function relLinhaTxt(c, p) {
+    var a = relAlvo(c, p.z, p.rotulo);
+    return "- " + p.rotulo + " " + relDurTxt(p) + (a ? " " + relFmtPace(a[0]) + "-" + relFmtPace(a[1]) + "/km Pace" : "");
+  }
+  function corrTextoIntervals(c, s) {
+    var partes = [];
+    corrPassosRelogio(s).forEach(function (e) {
+      if (e.rep) partes.push("\n" + e.rep + "x\n" + e.passos.map(function (p) { return relLinhaTxt(c, p); }).join("\n") + "\n");
+      else partes.push(relLinhaTxt(c, e));
+    });
+    return partes.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+  }
+  // Prévia "como fica no relógio" (aluno e personal).
+  function relPassoHtml(c, p) {
+    var a = relAlvo(c, p.z, p.rotulo);
+    return '<div class="rel-p"><span class="sa-corr-dot cz-bg-' + p.z + '"></span><span class="rel-n">' + escapeHtml(p.rotulo) + '</span><b>' + escapeHtml(relDurBR(p)) + '</b>' +
+      '<span class="rel-a">' + (a ? escapeHtml(relFmtPace(a[1]) + "–" + relFmtPace(a[0]) + "/km") : (p.z === "W" ? "caminhando" : (p.rotulo === "Trote" ? "trote solto" : "pela sensação"))) + '</span></div>';
+  }
+  function corrRelogioPreviaHtml(c, s) {
+    var passos = corrPassosRelogio(s);
+    if (!passos.length) return "";
+    return '<div class="rel-lista">' + passos.map(function (e) {
+      if (e.rep) return '<div class="rel-rep"><div class="rel-rep-h">' + e.rep + 'x</div><div class="rel-rep-c">' + e.passos.map(function (p) { return relPassoHtml(c, p); }).join("") + '</div></div>';
+      return relPassoHtml(c, e);
+    }).join("") + '</div>';
+  }
+  // Treinos que vão para a agenda: de hoje até 14 dias, ainda não feitos.
+  function corrEventosRelogio(c) {
+    var hoje = todayISO(), ate = corrAddDays(hoje, 14), out = [];
+    (c.semanas || []).forEach(function (wk, wi) {
+      wk.forEach(function (s) {
+        var d = corrSessDate(c, wi + 1, s);
+        if (d < hoje || d > ate || c.feitos[s.id]) return;
+        var desc = corrTextoIntervals(c, s);
+        if (!desc) return;
+        out.push({ external_id: "to-" + String(s.id).replace(/[^A-Za-z0-9_-]/g, "").slice(0, 40), start_date_local: d + "T07:00:00", name: String(s.nome || "Corrida").slice(0, 80), description: desc });
+      });
+    });
+    return out.slice(0, 40);
+  }
+  function relEnvLoad() { try { return JSON.parse(localStorage.getItem("to_relogio_" + state.slug) || "null"); } catch (e) { return null; } }
+  function relEnvSave(v) { try { localStorage.setItem("to_relogio_" + state.slug, JSON.stringify(v)); } catch (e) {} }
+  function relHash(str) { var h = 0; for (var i = 0; i < str.length; i++) { h = (h * 31 + str.charCodeAt(i)) | 0; } return String(h); }
+  var relEnviando = false;
+  // Manda (ou atualiza) os próximos treinos no Intervals.icu. Sem mudança no
+  // plano, só reenvia uma vez por dia. Devolve uma Promise com o resultado.
+  function corrRelogioEnviar(forcar) {
+    var s = student(), c = s && s.corrida, creds = corrIntervalsLoad();
+    if (relEnviando || !c || !creds || !creds.athleteId || !creds.apiKey) return Promise.resolve(null);
+    var evs = corrEventosRelogio(c), ant = relEnvLoad() || {}, hash = relHash(JSON.stringify(evs));
+    if (!forcar && ant.hash === hash && ant.ts && Date.now() - ant.ts < 20 * 3600000 && !ant.erro) return Promise.resolve(null);
+    var ids = evs.map(function (e) { return e.external_id; });
+    var apagar = (ant.ids || []).filter(function (x) { return ids.indexOf(x) === -1; });
+    if (!evs.length && !apagar.length) { relEnvSave({ ts: Date.now(), hash: hash, ids: [], n: 0 }); return Promise.resolve({ ok: true, n: 0 }); }
+    relEnviando = true;
+    return corrIntervalsPost(creds, { enviar: evs, apagar: apagar }).then(function (res) {
+      relEnviando = false;
+      if (!res.ok) { relEnvSave({ ts: Date.now(), hash: "", ids: ant.ids || [], erro: (res.j && res.j.error) || "sem resposta do Intervals.icu" }); return { ok: false, erro: (res.j && res.j.error) || "Não consegui enviar agora." }; }
+      relEnvSave({ ts: Date.now(), hash: hash, ids: ids, n: evs.length });
+      return { ok: true, n: evs.length };
+    }).catch(function () { relEnviando = false; relEnvSave({ ts: Date.now(), hash: "", ids: ant.ids || [], erro: "sem conexão" }); return { ok: false, erro: "Sem conexão. Tente de novo." }; });
+  }
+  function corrRelogioCardHtml(c) {
+    var creds = corrIntervalsLoad(), env = relEnvLoad();
+    if (!creds || !creds.athleteId) {
+      return '<div class="sa-card rel-card"><div class="sa-card-inner"><div class="sa-mood-label">⌚ TREINO NO RELÓGIO</div>' +
+        '<div class="rel-t">Receba cada treino pronto no seu relógio, com os tiros, o ritmo e o alerta quando sair da zona.</div>' +
+        '<div class="sa-corr-ss">Garmin, Coros, Suunto, Wahoo e Apple Watch, pelo Intervals.icu (grátis).</div>' +
+        '<button type="button" class="sa-cta sa-corr-cta" data-rel-conectar="1">Conectar meu relógio</button></div></div>';
+    }
+    var linha;
+    if (!env) linha = "Conectado. Os próximos treinos vão sozinhos quando você abre o app.";
+    else if (env.erro) linha = "Última tentativa falhou: " + env.erro;
+    else {
+      var d = new Date(env.ts), hh = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      linha = (env.n ? env.n + (env.n === 1 ? " treino enviado" : " treinos enviados") : "Nenhum treino nos próximos 14 dias") + " · " + (wearLocalISO(env.ts) === todayISO() ? "hoje" : corrDM(wearLocalISO(env.ts))) + " às " + hh;
+    }
+    return '<div class="sa-card rel-card"><div class="sa-card-inner"><div class="sa-mood-label">⌚ TREINO NO RELÓGIO</div>' +
+      '<div class="rel-t">Seus treinos dos próximos 14 dias vão para o relógio pelo Intervals.icu.</div>' +
+      '<div class="sa-corr-ss" id="relStatus">' + escapeHtml(linha) + '</div>' +
+      '<div class="rel-btns"><button type="button" class="sa-cta-ghost" data-rel-enviar="1">Enviar agora</button><button type="button" class="sa-cta-ghost" data-rel-conectar="1">Como ligar no relógio</button></div></div></div>';
+  }
+  function saOpenRelogioAjuda() {
+    var old = document.getElementById("saModalOverlay"); if (old) old.remove();
+    var overlay = document.createElement("div");
+    overlay.className = "sa-modal-overlay"; overlay.id = "saModalOverlay";
+    var creds = corrIntervalsLoad();
+    overlay.innerHTML = '<div class="sa-modal"><h3 class="sa-display">Treino no relógio</h3>' +
+      '<p class="sa-modal-sub">O app manda seus treinos de corrida para o Intervals.icu (site gratuito), e ele entrega no relógio. Configura uma vez só.</p>' +
+      '<div class="sa-brand-row"><strong>1</strong><span>Crie a conta em <em>intervals.icu</em>.' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
+      '<div class="sa-brand-row"><strong>2</strong><span>Em <em>Settings → Connections</em>, conecte o seu relógio e <b>marque “Upload planned workouts”</b>:<br>• <b>Garmin</b>, <b>Coros</b>, <b>Suunto</b> ou <b>Wahoo</b>: direto ali.<br>• <b>Apple Watch</b>: instale o app <em>Intervals.icu Companion</em> no iPhone e entre com a mesma conta.</span></div>' +
+      '<div class="sa-brand-row"><strong>3</strong><span>Em <em>Settings → Developer Settings</em>, gere a <em>API key</em> e cole aqui no app junto com o seu ID (algo como <em>i123456</em>).' + (creds ? ' <b>✓ feito</b>' : '') + '</span></div>' +
+      '<div class="sa-brand-row"><strong>4</strong><span>Pronto: no dia, o treino aparece na agenda de treinos do relógio, já com os tiros e o ritmo de cada trecho.</span></div>' +
+      '<button type="button" class="sa-cta sa-corr-cta" id="relAbrirIntervals">' + (creds ? "Trocar ID ou chave" : "Colar meu ID e a chave") + '</button>' +
+      '<button type="button" class="sa-cta-ghost" id="relFechar" style="width:100%;margin-top:8px">Fechar</button></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.remove(); });
+    document.getElementById("relFechar").onclick = function () { overlay.remove(); };
+    document.getElementById("relAbrirIntervals").onclick = function () { overlay.remove(); saOpenIntervalsModal(); };
+  }
 
   function saOpenIntervalsModal() {
     var old = document.getElementById("saModalOverlay"); if (old) old.remove();
@@ -19168,7 +19415,7 @@ function startApp() {
     var overlay = document.createElement("div");
     overlay.className = "sa-modal-overlay"; overlay.id = "saModalOverlay";
     overlay.innerHTML = '<div class="sa-modal"><h3 class="sa-display">Sincronizar com o Intervals.icu</h3>' +
-      '<p class="sa-modal-sub">O Intervals.icu é um site gratuito que recebe suas atividades do Garmin (e de outros relógios) sozinho. Aqui o app busca as últimas de lá, sem precisar exportar arquivo.</p>' +
+      '<p class="sa-modal-sub">O Intervals.icu é um site gratuito ligado ao seu relógio. Por ele o app busca suas corridas e manda os próximos treinos de corrida para o relógio.</p>' +
       '<details class="sa-import-help" ' + (saved.athleteId ? "" : "open") + '><summary>Como configurar (uma vez)</summary>' +
       '<div class="sa-brand-row"><strong>1</strong><span>Crie a conta em intervals.icu e, em <em>Settings → Connections</em>, conecte o Garmin.</span></div>' +
       '<div class="sa-brand-row"><strong>2</strong><span>Em <em>Settings → Developer Settings</em>, gere uma <em>API key</em>. O seu ID aparece no endereço do site (algo como <em>i123456</em>).</span></div>' +
@@ -19192,6 +19439,7 @@ function startApp() {
         .then(function (res) {
           if (!res.ok) { body.innerHTML = '<p class="sa-import-erro">' + escapeHtml((res.j && res.j.error) || "Não consegui buscar agora.") + '</p>'; return; }
           if (document.getElementById("intLembrar").checked) corrIntervalsSave({ athleteId: id, apiKey: key }); else corrIntervalsSave(null);
+          if (document.getElementById("intLembrar").checked) corrRelogioEnviar(true);
           var s = student(), lista = corrIntervalsConverter(res.j.activities), existentes = s.atividadesImportadas || [];
           pendentes = lista.filter(function (a) { return !wearIsDuplicate(existentes, a); });
           var semDet = lista.filter(function (a) {
@@ -20820,7 +21068,7 @@ function startApp() {
       return { id: id, nome: nome, series: series, reps: reps, intervalo: "90s", equipamento: "", obs: "", obsAluno: "", cargas: { s1: carga, s2: carga, s3: carga } };
     };
     var treinos = [
-      { id: "dA", nome: "Treino A · Peito e costas", blocos: [{ id: "dAb", bloco: "A", titulo: "", exercicios: [ex("dA1", "PEITO SUPINO BARRA", "3", "10", "50"), ex("dA2", "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", "3", "12", "45")] }], aerobicos: [] },
+      { id: "dA", nome: "Treino A · Peito e costas", blocos: [{ id: "dAb", bloco: "A", titulo: "", exercicios: [ex("dA1", "PEITO SUPINO BARRA", "3", "10", "50"), ex("dA2", "COSTAS PUXADA POLIA/CABO PEGADA FECHADA", "3", "12", "")] }], aerobicos: [] },
       { id: "dB", nome: "Treino B · Pernas", blocos: [{ id: "dBb", bloco: "B", titulo: "", exercicios: [ex("dB1", "COXA AGACHAMENTO HACK", "4", "10", "120"), ex("dB2", "GLÚTEO MÁQUINA ABDUTORA", "3", "15", "60")] }], aerobicos: [] },
       { id: "dC", nome: "Treino C · Ombros e core", blocos: [{ id: "dCb", bloco: "C", titulo: "", exercicios: [ex("dC1", "OMBRO DESENVOLVIMENTO HALTERES SENTADO", "3", "10", "16"), ex("dC2", "COSTAS REMADA HALTERES PRANCHA", "3", "12", "14")] }], aerobicos: [] }
     ];
@@ -20845,6 +21093,24 @@ function startApp() {
       treinos: treinos, complementar: { nome: "VELOCIDADE, AGILIDADE E POTÊNCIA", protocolos: [], grupos: [], nota: "" } }],
       activePlanId: "dp1", checkins: sessoes.map(function (x) { return x.date; }), feedback: [], notas: "", sessoes: sessoes, humor: {}, sessaoEmAndamento: null,
       novidadesVistas: 99, criadoEm: Date.now() - 18 * 86400000, primeiroAcessoEm: Date.now() - 18 * 86400000 };
+    // Planilha de corrida de exemplo, com um intervalado 10× 400 m hoje (mostra o envio para o relógio).
+    (function () {
+      var hj = new Date(), wd = hj.getDay() === 0 ? 7 : hj.getDay();
+      var seg = new Date(hj.getFullYear(), hj.getMonth(), hj.getDate() - (wd - 1) - 35, 12);
+      var iso = seg.getFullYear() + "-" + String(seg.getMonth() + 1).padStart(2, "0") + "-" + String(seg.getDate()).padStart(2, "0");
+      var n = 0, sess = function (dow, nome, b) { n++; return { id: "dcs" + n, dow: dow, nome: nome, b: b }; };
+      var semanas = [];
+      for (var w = 1; w <= 12; w++) {
+        var lst = [sess(wd === 2 ? 1 : 2, "Rodagem leve", [{ d: "Rodagem leve", m: 35, z: "E" }])];
+        lst.push(w === 6 ? sess(wd, "Intervalado 10× 400 m", [{ d: "Aquecimento leve", m: 10, z: "E" }, { d: "10× 400 m forte", m: 18, z: "I" }, { d: "9× 200 m trote", m: 12, z: "E" }, { d: "Desaquecimento", m: 8, z: "E" }])
+          : sess(4, "Tempo run 20'", [{ d: "Aquecimento leve", m: 10, z: "E" }, { d: "Contínuo em ritmo T", m: 20, z: "T" }, { d: "Desaquecimento", m: 5, z: "E" }]));
+        lst.push(sess(wd === 6 ? 7 : 6, "Longão", [{ d: "Longão em ritmo leve", m: 60, z: "E" }]));
+        lst.sort(function (a, b) { return a.dow - b.dow; });
+        semanas.push(lst);
+      }
+      aluna.corrida = { perfil: "k10", dist: 10000, semanasN: 12, dias: 3, dataProva: "", metaMin: null, fcmax: null, testeTipo: "t5k", testeVal: "25:00", vdot: 38.3, vdotEstimado: false,
+        passos: {}, feitos: {}, criadoEm: Date.now() - 36 * 864e5, inicio: iso, recup: [4, 8], fases: [{ nome: "Desenvolvimento", de: 1, ate: 11, txt: "" }, { nome: "Polimento", de: 12, ate: 12, txt: "" }], semanas: semanas };
+    })();
     var mem = { version: 1, data: { students: { demo: aluna }, templates: [], leads: [], alertaCheckinDias: 7 }, catalog: [] };
     var demoLoja = [{ id: "dr0", item: "playlist", nome: "Playlist de treino feita pelo Matheus", preco: 600, ts: Date.now() - 2 * 864e5, status: "entregue" }];
     var demoChat = [

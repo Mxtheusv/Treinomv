@@ -2,8 +2,9 @@ import type { Context, Config } from "@netlify/functions";
 
 // Ponte para a API do Intervals.icu (site gratuito que recebe as atividades do
 // Garmin e de outros relógios). O aluno informa o ID e a chave dele no app; esta
-// função só repassa o pedido ao Intervals.icu e devolve as atividades em formato
-// simples. A chave NÃO é guardada em lugar nenhum do servidor.
+// função só repassa o pedido ao Intervals.icu: busca as atividades e manda os
+// treinos de corrida planejados para o relógio. A chave NÃO é guardada em lugar
+// nenhum do servidor.
 //
 // Existe como função (e não como chamada direta do navegador) porque o app não
 // pode contar com o CORS do Intervals.icu e porque assim o endereço de destino
@@ -30,6 +31,56 @@ export default async (req: Request, _context: Context) => {
   if (!/^(0|i?\d{1,12})$/.test(athleteId)) return reply(400, { error: "ID do atleta inválido. Ele parece com i123456." });
   // biome-ignore lint/suspicious/noControlCharactersInRegex: recusa chave com caractere de controle
   if (!apiKey || apiKey.length > 200 || /[\s\u0000-\u001f]/.test(apiKey)) return reply(400, { error: "Chave (API key) inválida." });
+
+  // Modo "enviar": coloca os treinos de corrida planejados na agenda do aluno no
+  // Intervals.icu (que repassa sozinho para Garmin, Coros, Suunto, Wahoo e, pelo
+  // app Intervals.icu Companion, Apple Watch). Atualiza pelo external_id, então
+  // reenviar a mesma sessão não duplica. "apagar" tira sessões que saíram do plano.
+  if (Array.isArray(input?.enviar) || Array.isArray(input?.apagar)) {
+    const auth = "Basic " + btoa("API_KEY:" + apiKey);
+    const EXT = /^to-[A-Za-z0-9_-]{1,40}$/;
+    const enviar = Array.isArray(input.enviar) ? input.enviar : [];
+    const apagar = Array.isArray(input.apagar) ? input.apagar : [];
+    if (enviar.length > 40 || apagar.length > 80) return reply(400, { error: "Treinos demais de uma vez." });
+    const eventos: any[] = [];
+    for (const e of enviar) {
+      const ext = String(e?.external_id ?? ""), dt = String(e?.start_date_local ?? "");
+      // biome-ignore lint/suspicious/noControlCharactersInRegex: tira caracteres de controle do nome
+      const nome = String(e?.name ?? "").replace(/[\u0000-\u001f]+/g, " ").trim().slice(0, 80);
+      const desc = String(e?.description ?? "").slice(0, 4000);
+      if (!EXT.test(ext) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/.test(dt) || !nome || !desc.trim()) return reply(400, { error: "Treino inválido." });
+      eventos.push({ category: "WORKOUT", type: "Run", external_id: ext, start_date_local: dt, name: nome, description: desc });
+    }
+    const tirar = apagar.map((x: unknown) => String(x ?? "")).filter((x: string) => EXT.test(x));
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    const base = BASE + encodeURIComponent(athleteId);
+    try {
+      let apagados = 0;
+      if (tirar.length) {
+        const r = await fetch(base + "/events/bulk-delete", { method: "PUT", headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(tirar.map((x: string) => ({ external_id: x }))), signal: ctrl.signal });
+        if (r.status === 401 || r.status === 403) return reply(401, { error: "O Intervals.icu recusou o ID ou a chave. Confira os dois." });
+        if (r.ok) { try { const j: any = await r.json(); apagados = Number(j?.eventsDeleted ?? j) || 0; } catch { /* resposta sem corpo */ } }
+      }
+      let enviados = 0;
+      if (eventos.length) {
+        const r = await fetch(base + "/events/bulk?upsert=true", { method: "POST", headers: { Authorization: auth, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(eventos), signal: ctrl.signal });
+        if (r.status === 401 || r.status === 403) return reply(401, { error: "O Intervals.icu recusou o ID ou a chave. Confira os dois." });
+        if (!r.ok) {
+          let det = "";
+          try { det = String((await r.text()) || "").slice(0, 160); } catch { /* sem detalhe */ }
+          return reply(502, { error: "O Intervals.icu não aceitou os treinos (" + r.status + ").", detalhe: det });
+        }
+        enviados = eventos.length;
+      }
+      return reply(200, { ok: true, enviados, apagados });
+    } catch (err: any) {
+      if (err?.name === "AbortError") return reply(504, { error: "O Intervals.icu demorou demais." });
+      return reply(502, { error: "Não consegui falar com o Intervals.icu agora." });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   // Modo "detalhe": pontos gravados de UMA atividade (tempo, distância, FC, altitude),
   // usados pelo app para montar pace por km, frequência cardíaca e altimetria.

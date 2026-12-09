@@ -554,6 +554,7 @@
   /* X de fechar em toda janela (colocado sozinho pelo observador de janelas) */
   .ov-x { position: sticky; top: 6px; float: right; z-index: 5; width: 36px; height: 36px; margin: -4px -4px 0 10px; border-radius: 50%; border: 0; background: rgba(127,127,127,.22); color: inherit; font-size: 20px; line-height: 36px; text-align: center; cursor: pointer; padding: 0; }
   .ov-x:active { transform: scale(.92); }
+  .natal-story-btn { margin-top: 10px; width: 100%; border: 1px solid rgba(255,196,0,.55); background: rgba(255,196,0,.12); color: var(--sa-accent-text); border-radius: 12px; padding: 9px 12px; font: 700 14px/1.2 inherit; cursor: pointer; }
   .dz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
   .dz-sub { font-size: 12px; color: var(--sa-text-muted); font-weight: 600; }
   .dz-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 8px; }
@@ -10932,6 +10933,7 @@ function startApp() {
       '<div class="dz-head"><span class="sa-mood-label">🎄 DESAFIO DE NATAL · ALUNOS</span><span class="dz-sub">' + (h > NATAL.fim ? "encerrado" : "faltam " + faltam + (faltam === 1 ? " dia" : " dias")) + '</span></div>' +
       '<div class="dz-kpis"><div><b>' + feitos + '</b><span>completaram</span></div><div><b>' + andando + '</b><span>em andamento</span></div><div><b>' + zero + '</b><span>ainda em 0</span></div></div>' +
       (top.length ? '<div class="dz-lista">' + top.slice(0, 5).map(linha).join("") + '</div>' : '<p class="dz-vazio">Ninguém pontuou ainda.</p>') +
+      (top.length ? '<button type="button" class="natal-story-btn" data-natal-story="personal">📸 Story do ranking (só primeiro nome)</button>' : '') +
       '<details class="dz-mais"><summary>Ver todos (' + lista.length + ')</summary><div class="dz-lista">' + lista.map(linha).join("") + '</div></details>' +
       '</div></div>';
   }
@@ -14459,8 +14461,135 @@ function startApp() {
     return '<div class="sa-card natal-card' + (feito ? " ok" : "") + '"><div class="sa-card-inner">' +
       '<div class="natal-top"><span class="sa-mood-label">🎄 DESAFIO DE NATAL</span><span class="natal-n"><b>' + Math.min(n, NATAL.meta) + '</b>/' + NATAL.meta + '</span></div>' +
       '<div class="natal-bolas" aria-label="' + n + ' de ' + NATAL.meta + ' treinos">' + bolas + '</div>' +
-      '<div class="natal-txt">' + escapeHtml(txt) + '</div></div></div>';
+      '<div class="natal-txt">' + escapeHtml(txt) + '</div>' +
+      (n > 0 ? '<button type="button" class="natal-story-btn" data-natal-story="aluno">📸 Postar no story</button>' : '') + '</div></div>';
   }
+
+  // ---------- Story do desafio de Natal (1080×1920, para o Instagram) ----------
+  // Aluno: árvore com as 12 bolinhas e o placar dele. Personal: ranking com o primeiro nome dos 5 primeiros.
+  var NATAL_CORES_STORY = ["#d62839", "#efb100", "#12a05c", "#2e6bff", "#8b3dff", "#e83e9b"];
+  function natalStoryBola(ctx, x, y, r, cor, acesa) {
+    if (acesa) {
+      var g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
+      g.addColorStop(0, "#ffffff"); g.addColorStop(.25, cor); g.addColorStop(1, cor);
+      ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = r * .9;
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .38, r * .22, r * .14, -.6, 0, Math.PI * 2); ctx.fill();
+    } else {
+      ctx.save(); ctx.setLineDash([r * .35, r * .3]); ctx.lineWidth = r * .12; ctx.strokeStyle = "rgba(255,255,255,.45)";
+      ctx.beginPath(); ctx.arc(x, y, r * .9, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+    }
+  }
+  function natalStoryFundo(ctx, W, H) {
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0c2463"); g.addColorStop(1, "#06143a");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    // neve: pontos fixos (mesma posição sempre)
+    var sem = 7; var rnd = function () { sem = (sem * 9301 + 49297) % 233280; return sem / 233280; };
+    for (var i = 0; i < 90; i++) { ctx.fillStyle = "rgba(255,255,255," + (.15 + rnd() * .45) + ")"; ctx.beginPath(); ctx.arc(rnd() * W, rnd() * H, 2 + rnd() * 5, 0, Math.PI * 2); ctx.fill(); }
+  }
+  function natalStoryTitulo(ctx, W, txt, y) {
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffc400"; ctx.font = "800 46px Arial, sans-serif";
+    var w = ctx.measureText(txt).width + 70;
+    ctx.beginPath(); ctx.roundRect ? ctx.roundRect(W / 2 - w / 2, y - 52, w, 76, 38) : ctx.rect(W / 2 - w / 2, y - 52, w, 76); ctx.fill();
+    ctx.fillStyle = "#0c2463"; ctx.fillText(txt, W / 2, y + 2);
+  }
+  function natalStoryRodape(cv, ctx, W, H, pronto) {
+    // logo + @ na mesma linha, acima da barra de resposta do Instagram
+    var y = H - 230, txt = "@matheusvenancio.pf";
+    ctx.font = "700 40px Arial, sans-serif"; var tw = ctx.measureText(txt).width, L = 76, gap = 18, x0 = W / 2 - (L + gap + tw) / 2;
+    ctx.textAlign = "left"; ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillText(txt, x0 + L + gap, y + 14);
+    saCartaoLogo(function (logo) {
+      if (logo) { ctx.save(); ctx.beginPath(); ctx.arc(x0 + L / 2, y, L / 2, 0, Math.PI * 2); ctx.clip(); ctx.drawImage(logo, x0, y - L / 2, L, L); ctx.restore(); }
+      pronto();
+    });
+  }
+  function natalStoryAluno(cv, s, pronto) {
+    var W = 1080, H = 1920, ctx = cv.getContext("2d"); cv.width = W; cv.height = H;
+    var n = Math.min(NATAL.meta, natalDias(s)), feito = n >= NATAL.meta;
+    natalStoryFundo(ctx, W, H);
+    natalStoryTitulo(ctx, W, "🎄 DESAFIO DE NATAL", 250);
+    var nome = String(s.nome || "").trim().split(/\s+/)[0] || "";
+    ctx.fillStyle = "#ffffff"; ctx.font = "italic 900 92px 'Barlow Condensed', 'Saira Condensed', 'Arial Narrow', Arial, sans-serif";
+    ctx.fillText(feito ? "DESAFIO COMPLETO!" : (nome ? nome.toUpperCase() + " NO RITMO" : "NO RITMO"), W / 2, 400);
+    // árvore
+    var topo = 520, base = 1270, cx = W / 2;
+    ctx.fillStyle = "#0f7a45";
+    [[topo + 40, 230, topo + 330], [topo + 230, 330, topo + 560], [topo + 430, 430, base]].forEach(function (t) {
+      ctx.beginPath(); ctx.moveTo(cx, t[0] - 60); ctx.lineTo(cx + t[1], t[2]); ctx.lineTo(cx - t[1], t[2]); ctx.closePath(); ctx.fill();
+    });
+    ctx.fillStyle = "#6b3f1f"; ctx.fillRect(cx - 45, base, 90, 60);
+    // estrela
+    ctx.save(); ctx.translate(cx, topo - 30); ctx.fillStyle = feito ? "#ffc400" : "rgba(255,196,0,.5)"; if (feito) { ctx.shadowColor = "#ffc400"; ctx.shadowBlur = 50; }
+    ctx.beginPath(); for (var k = 0; k < 10; k++) { var a = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 26 : 62; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.fill(); ctx.restore();
+    // 12 bolinhas em fileiras de 2, 3, 3, 4
+    var fileiras = [[topo + 250, 2, 100], [topo + 440, 3, 150], [topo + 610, 3, 200], [topo + 720, 4, 280]], idx = 0;
+    fileiras.forEach(function (f) {
+      for (var j = 0; j < f[1]; j++) {
+        var x = f[1] === 1 ? cx : cx - f[2] + (2 * f[2]) * j / (f[1] - 1);
+        natalStoryBola(ctx, x, f[0], 42, NATAL_CORES_STORY[idx % NATAL_CORES_STORY.length], idx < n); idx++;
+      }
+    });
+    // placar
+    ctx.fillStyle = "#ffffff"; ctx.font = "italic 900 200px 'Barlow Condensed', 'Saira Condensed', 'Arial Narrow', Arial, sans-serif";
+    ctx.fillText(n + "/" + NATAL.meta, W / 2, 1520);
+    ctx.fillStyle = "#ffc400"; ctx.font = "700 46px Arial, sans-serif";
+    var falta = NATAL.meta - n;
+    ctx.fillText(feito ? "12 treinos até o Natal ✓" : "treinos até o Natal · faltam " + falta, W / 2, 1600);
+    natalStoryRodape(cv, ctx, W, H, pronto);
+  }
+  function natalStoryPersonal(cv, pronto) {
+    var W = 1080, H = 1920, ctx = cv.getContext("2d"); cv.width = W; cv.height = H;
+    var studs = state.data.students || {}, lista = [];
+    Object.keys(studs).forEach(function (k) { var st = studs[k]; if (st) lista.push({ nome: String(st.nome || k).trim().split(/\s+/)[0], n: Math.min(NATAL.meta, natalDias(st)) }); });
+    lista.sort(function (a, b) { return b.n - a.n || a.nome.localeCompare(b.nome); });
+    var feitos = lista.filter(function (x) { return x.n >= NATAL.meta; }).length;
+    var ativos = lista.filter(function (x) { return x.n > 0; }).length;
+    natalStoryFundo(ctx, W, H);
+    natalStoryTitulo(ctx, W, "🎄 DESAFIO DE NATAL", 250);
+    ctx.fillStyle = "#ffffff"; ctx.font = "italic 900 120px 'Barlow Condensed', 'Saira Condensed', 'Arial Narrow', Arial, sans-serif";
+    ctx.fillText("QUEM ESTÁ", W / 2, 420); ctx.fillStyle = "#ffc400"; ctx.fillText("NA FRENTE", W / 2, 540);
+    var top = lista.filter(function (x) { return x.n > 0; }).slice(0, 5), y0 = 640, alt = 160;
+    top.forEach(function (x, i) {
+      var y = y0 + i * alt;
+      ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(80, y, W - 160, 136, 34) : ctx.rect(80, y, W - 160, 136); ctx.fill();
+      ctx.textAlign = "left"; ctx.fillStyle = i === 0 ? "#ffc400" : "rgba(255,255,255,.6)"; ctx.font = "italic 900 72px 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif";
+      ctx.fillText(String(i + 1), 120, y + 92);
+      ctx.fillStyle = "#ffffff"; ctx.font = "700 50px Arial, sans-serif"; ctx.fillText(x.nome, 210, y + 64);
+      for (var b = 0; b < NATAL.meta; b++) natalStoryBola(ctx, 224 + b * 40, y + 100, 13, NATAL_CORES_STORY[b % NATAL_CORES_STORY.length], b < x.n);
+      ctx.textAlign = "right"; ctx.fillStyle = x.n >= NATAL.meta ? "#38d39f" : "#ffffff"; ctx.font = "italic 900 76px 'Barlow Condensed', 'Arial Narrow', Arial, sans-serif";
+      ctx.fillText(x.n + "/12", W - 120, y + 94);
+    });
+    ctx.textAlign = "center"; ctx.fillStyle = "#ffffff"; ctx.font = "700 46px Arial, sans-serif";
+    var yR = y0 + Math.max(1, top.length) * alt + 70;
+    ctx.fillText(ativos + (ativos === 1 ? " aluno no desafio" : " alunos no desafio") + (feitos ? " · " + feitos + (feitos === 1 ? " já completou" : " já completaram") : ""), W / 2, yR);
+    ctx.fillStyle = "#ffc400"; ctx.font = "700 42px Arial, sans-serif";
+    ctx.fillText("12 treinos até o Natal. Bora?", W / 2, yR + 70);
+    natalStoryRodape(cv, ctx, W, H, pronto);
+  }
+  function natalStoryAbrir(qual) {
+    var cv = document.createElement("canvas");
+    var s = qual === "aluno" ? (state.data.students || {})[state.slug] : null;
+    if (qual === "aluno" && !s) return;
+    var abre = function () {
+      var old = document.getElementById("natalStoryOv"); if (old) old.remove();
+      var ov = document.createElement("div"); ov.id = "natalStoryOv"; ov.className = "sa-modal-overlay";
+      ov.innerHTML = '<div class="sa-modal" style="max-width:380px;width:92%;max-height:94vh;overflow:auto;text-align:center">' +
+        '<div class="sa-mood-label" style="margin-bottom:10px">📸 STORY DO DESAFIO</div>' +
+        '<img alt="Story do desafio de Natal" style="width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto 12px" src="' + cv.toDataURL("image/png") + '">' +
+        '<button type="button" class="sa-cta" id="natalStoryEnviar">Compartilhar no Instagram</button>' +
+        '<button type="button" class="sa-cta-ghost" id="natalStoryFechar" style="margin-top:8px">Fechar</button></div>';
+      document.body.appendChild(ov);
+      ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
+      document.getElementById("natalStoryFechar").onclick = function () { ov.remove(); };
+      document.getElementById("natalStoryEnviar").onclick = function () { saCartaoEnviar(cv, "desafio-natal.png", "Desafio de Natal 🎄"); };
+    };
+    var go = function () { if (qual === "aluno") natalStoryAluno(cv, s, abre); else natalStoryPersonal(cv, abre); };
+    if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("italic 900 80px 'Barlow Condensed'")]).then(go, go); else go();
+  }
+  document.addEventListener("click", function (e) {
+    var t = e.target.closest && e.target.closest("[data-natal-story]"); if (!t) return;
+    e.preventDefault(); natalStoryAbrir(t.getAttribute("data-natal-story"));
+  });
 
   // ---------- XP, níveis e selos ----------
   // Tudo calculado pelo histórico (ninguém começa do zero; mesma conta do servidor em xpTotal, core.mts).

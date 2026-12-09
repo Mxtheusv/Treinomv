@@ -14468,13 +14468,20 @@ function startApp() {
   // ---------- Story do desafio de Natal (1080×1920, para o Instagram) ----------
   // Aluno: árvore com as 12 bolinhas e o placar dele. Personal: ranking com o primeiro nome dos 5 primeiros.
   var NATAL_CORES_STORY = ["#d62839", "#efb100", "#12a05c", "#2e6bff", "#8b3dff", "#e83e9b"];
+  var NATAL_STORY_T = null, NATAL_STORY_I = 0;
   function natalStoryBola(ctx, x, y, r, cor, acesa) {
+    var i = NATAL_STORY_I++;
     if (acesa) {
+      // brilho: parado = forte; no vídeo cada bolinha pulsa no seu tempo (onda que passa por elas)
+      var k = NATAL_STORY_T == null ? 1 : .35 + .65 * Math.pow(.5 + .5 * Math.sin(NATAL_STORY_T * 4.2 - i * .9), 2);
+      var halo = ctx.createRadialGradient(x, y, r * .6, x, y, r * (1.6 + 1.2 * k));
+      halo.addColorStop(0, cor); halo.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.save(); ctx.globalAlpha = .35 + .4 * k; ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, r * (1.6 + 1.2 * k), 0, Math.PI * 2); ctx.fill(); ctx.restore();
       var g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r);
-      g.addColorStop(0, "#ffffff"); g.addColorStop(.25, cor); g.addColorStop(1, cor);
-      ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = r * .9;
+      g.addColorStop(0, "#ffffff"); g.addColorStop(.18 + .12 * (1 - k), cor); g.addColorStop(1, cor);
+      ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = r * (.8 + 1.4 * k);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
-      ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .38, r * .22, r * .14, -.6, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255," + (.45 + .4 * k) + ")"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .38, r * .22, r * .14, -.6, 0, Math.PI * 2); ctx.fill();
     } else {
       ctx.save(); ctx.setLineDash([r * .35, r * .3]); ctx.lineWidth = r * .12; ctx.strokeStyle = "rgba(255,255,255,.45)";
       ctx.beginPath(); ctx.arc(x, y, r * .9, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
@@ -14537,6 +14544,7 @@ function startApp() {
     ctx.fillText(feito ? "12 treinos até o Natal ✓" : "treinos até o Natal · faltam " + falta, W / 2, 1600);
     natalStoryRodape(cv, ctx, W, H, pronto);
   }
+  var NATAL_FOTOS = {};
   function natalStoryPersonal(cv, pronto) {
     var W = 1080, H = 1920, ctx = cv.getContext("2d"); cv.width = W; cv.height = H;
     var studs = state.data.students || {}, lista = [];
@@ -14574,32 +14582,80 @@ function startApp() {
     var um = function () { if (--faltam === 0) desenha(); };
     top.forEach(function (x) {
       if (!x.foto) return um();
-      var im = new Image(); var ok = false;
+      var c0 = NATAL_FOTOS[x.foto]; if (c0 && c0.complete && c0.naturalWidth) { x.img = c0; return um(); }
+      var im = new Image(); var ok = false; NATAL_FOTOS[x.foto] = im;
       im.onload = function () { if (ok) return; ok = true; x.img = im; um(); };
       im.onerror = function () { if (ok) return; ok = true; um(); };
       setTimeout(function () { if (!ok) { ok = true; um(); } }, 6000);
       im.src = x.foto;
     });
   }
+  // Formato de vídeo que este aparelho grava a partir do canvas (MP4 primeiro: é o que o Instagram aceita).
+  function natalVideoTipo() {
+    if (!window.MediaRecorder || !HTMLCanvasElement.prototype.captureStream) return "";
+    var tipos = ["video/mp4;codecs=avc1.42E01E", "video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+    for (var i = 0; i < tipos.length; i++) { try { if (MediaRecorder.isTypeSupported(tipos[i])) return tipos[i]; } catch (e) {} }
+    return "";
+  }
   function natalStoryAbrir(qual) {
     var cv = document.createElement("canvas");
     var s = qual === "aluno" ? (state.data.students || {})[state.slug] : null;
     if (qual === "aluno" && !s) return;
+    var desenhar = function (t, cb) { NATAL_STORY_T = t; NATAL_STORY_I = 0; var fim = function () { NATAL_STORY_T = null; if (cb) cb(); }; if (qual === "aluno") natalStoryAluno(cv, s, fim); else natalStoryPersonal(cv, fim); };
+    var tipo = natalVideoTipo();
     var abre = function () {
       var old = document.getElementById("natalStoryOv"); if (old) old.remove();
       var ov = document.createElement("div"); ov.id = "natalStoryOv"; ov.className = "sa-modal-overlay";
       ov.innerHTML = '<div class="sa-modal" style="max-width:380px;width:92%;max-height:94vh;overflow:auto;text-align:center">' +
         '<div class="sa-mood-label" style="margin-bottom:10px">📸 STORY DO DESAFIO</div>' +
-        '<img alt="Story do desafio de Natal" style="width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto 12px" src="' + cv.toDataURL("image/png") + '">' +
-        '<button type="button" class="sa-cta" id="natalStoryEnviar">Compartilhar no Instagram</button>' +
+        '<div id="natalStoryPrev"><img alt="Story do desafio de Natal" style="width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto 12px" src="' + cv.toDataURL("image/png") + '"></div>' +
+        '<button type="button" class="sa-cta" id="natalStoryEnviar">Compartilhar imagem</button>' +
+        (tipo ? '<button type="button" class="sa-cta" id="natalStoryVideo" style="margin-top:8px">✨ Vídeo com as bolinhas piscando</button>' : '') +
         '<button type="button" class="sa-cta-ghost" id="natalStoryFechar" style="margin-top:8px">Fechar</button></div>';
       document.body.appendChild(ov);
-      ov.addEventListener("click", function (e) { if (e.target === ov) ov.remove(); });
-      document.getElementById("natalStoryFechar").onclick = function () { ov.remove(); };
-      document.getElementById("natalStoryEnviar").onclick = function () { saCartaoEnviar(cv, "desafio-natal.png", "Desafio de Natal 🎄"); };
+      var fecha = function () { ov._parar = true; ov.remove(); };
+      ov.addEventListener("click", function (e) { if (e.target === ov) fecha(); });
+      document.getElementById("natalStoryFechar").onclick = fecha;
+      document.getElementById("natalStoryEnviar").onclick = function () { desenhar(null); saCartaoEnviar(cv, "desafio-natal.png", "Desafio de Natal 🎄"); };
+      var bv = document.getElementById("natalStoryVideo");
+      if (bv) bv.onclick = function () {
+        if (bv._arq) return natalVideoEnviar(bv._arq);
+        bv.disabled = true; bv.textContent = "Gravando o vídeo… (6 s)";
+        var prev = document.getElementById("natalStoryPrev");
+        cv.style.cssText = "width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto 12px";
+        prev.innerHTML = ""; prev.appendChild(cv);
+        var rec, partes = [], DUR = 6;
+        try { rec = new MediaRecorder(cv.captureStream(30), { mimeType: tipo, videoBitsPerSecond: 8000000 }); }
+        catch (e) { bv.textContent = "Este aparelho não grava vídeo"; return; }
+        rec.ondataavailable = function (e) { if (e.data && e.data.size) partes.push(e.data); };
+        rec.onstop = function () {
+          if (ov._parar) return;
+          var mp4 = tipo.indexOf("mp4") >= 0, blob = new Blob(partes, { type: mp4 ? "video/mp4" : "video/webm" });
+          bv._arq = new File([blob], "desafio-natal." + (mp4 ? "mp4" : "webm"), { type: blob.type });
+          var url = URL.createObjectURL(blob);
+          prev.innerHTML = '<video src="' + url + '" autoplay loop muted playsinline style="width:100%;max-width:300px;border-radius:14px;display:block;margin:0 auto 12px"></video>';
+          bv.disabled = false; bv.textContent = "📲 Compartilhar vídeo";
+        };
+        var t0 = performance.now();
+        rec.start(250);
+        (function quadro() {
+          if (ov._parar) { try { rec.stop(); } catch (e) {} return; }
+          var t = (performance.now() - t0) / 1000;
+          desenhar(t);
+          if (t < DUR) requestAnimationFrame(quadro); else rec.stop();
+        })();
+      };
     };
-    var go = function () { if (qual === "aluno") natalStoryAluno(cv, s, abre); else natalStoryPersonal(cv, abre); };
+    var go = function () { desenhar(null, abre); };
     if (document.fonts && document.fonts.load) Promise.all([document.fonts.load("italic 900 80px 'Barlow Condensed'")]).then(go, go); else go();
+  }
+  function natalVideoEnviar(arq) {
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [arq] })) {
+      navigator.share({ files: [arq], title: "Desafio de Natal 🎄" }).catch(function (er) { if (er && er.name !== "AbortError") saCartaoBaixarPng(arq, arq.name); });
+      return;
+    }
+    saCartaoBaixarPng(arq, arq.name);
+    showToast("O vídeo foi baixado: envie pelo Instagram.");
   }
   document.addEventListener("click", function (e) {
     var t = e.target.closest && e.target.closest("[data-natal-story]"); if (!t) return;

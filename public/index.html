@@ -707,11 +707,14 @@
   .natal-bolas { padding-top: 5px; }
   .natal-bolas i { aspect-ratio: 1; border-radius: 50%; position: relative; border: 2px dashed var(--c2); opacity: .35; }
   .natal-bolas i::before { content: ""; position: absolute; left: 50%; top: -6px; width: 34%; height: 5px; margin-left: -17%; border-radius: 2px 2px 1px 1px; background: #c9a227; opacity: 0; }
-  .natal-bolas i.on { border: 0; opacity: 1; background: radial-gradient(circle at 34% 30%, #fff 0 9%, var(--c1) 14%, var(--c2) 58%, var(--c3)); box-shadow: 0 2px 6px color-mix(in srgb, var(--c2) 45%, transparent); animation: natalBrilho 2.6s ease-in-out infinite; }
+  .natal-bolas i.on { border: 0; opacity: 1; background: radial-gradient(circle at 34% 30%, #fff 0 9%, var(--c1) 14%, var(--c2) 58%, var(--c3)); box-shadow: 0 0 8px color-mix(in srgb, var(--c2) 55%, transparent); animation: natalPisca 1.8s ease-in-out infinite; animation-delay: calc(var(--i) * -0.37s); }
   .natal-bolas i.on::before { opacity: 1; }
-  .natal-bolas i.on:nth-child(2n) { animation-delay: .9s; } .natal-bolas i.on:nth-child(3n) { animation-delay: 1.7s; }
-  @keyframes natalBrilho { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
-  @media (prefers-reduced-motion: reduce) { .natal-bolas i.on { animation: none; } }
+  /* Pisca-pisca: cada bolinha acesa apaga e acende num tempo diferente, como luz de árvore */
+  @keyframes natalPisca { 0%, 100% { filter: brightness(1.1); box-shadow: 0 0 12px color-mix(in srgb, var(--c2) 75%, transparent); } 50% { filter: brightness(.7) saturate(.85); box-shadow: 0 0 2px transparent; } }
+  /* 12/12: comemoração, as luzes correm em sequência e pulam */
+  .natal-card.ok .natal-bolas i.on { animation: natalFesta 1.2s ease-in-out infinite; animation-delay: calc(var(--i) * 0.1s); }
+  @keyframes natalFesta { 0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); } 25% { transform: translateY(-5px) scale(1.12); filter: brightness(1.45); box-shadow: 0 0 16px var(--c2); } 50% { transform: translateY(0) scale(1); filter: brightness(.85); } }
+  @media (prefers-reduced-motion: reduce) { .natal-bolas i.on, .natal-card.ok .natal-bolas i.on { animation: none; } }
   .natal-txt { font-size: 14px; color: var(--sa-text); }
   .nv-selos { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 4px; vertical-align: 1px; }
   .nv-selos i { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; background: #fff4d6; color: #6b4800; border: 1px solid rgba(239,177,0,.5); white-space: nowrap; }
@@ -14381,10 +14384,20 @@ function startApp() {
   // ---------- Histórico ----------
   // ---------- Natal 2026 ----------
   // Gorro na logo de 1º/12 a 6/1. Desafio de Natal: 12 dias de treino do plano entre 2/12 e 24/12
-  // (mesma regra do XP: 1 por dia, com série marcada) dá o selo 🎄 Natal 2026. Some sozinho depois.
+  // (1 por dia com treino do plano concluído; ver natalDias) dá o selo 🎄 Natal 2026. Some sozinho depois.
   var NATAL = { ini: "2026-12-02", fim: "2026-12-24", meta: 12 };
   function natalAtivo() { var h = todayISO(); return h >= "2026-12-01" && h <= "2027-01-06"; }
-  function natalDias(s) { return xpCalc(s).ev.filter(function (e) { return e.date >= NATAL.ini && e.date <= NATAL.fim; }).length; }
+  // Conta 1 por dia com treino do plano concluído. Mais tolerante que o XP: vale também o treino concluído sem
+  // série marcada, se durou pelo menos 10 min (muita aluna treina e só aperta "Concluir").
+  function natalDias(s) {
+    var dias = {};
+    (s && s.sessoes || []).forEach(function (x) {
+      if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || x.date < NATAL.ini || x.date > NATAL.fim) return;
+      var feito = (Number(x.seriesLogadas) || 0) > 0 || (x.cargasLog || []).length || (x.seriesPorEx || []).length || (Number(x.duracaoSeg) || 0) >= 600;
+      if (feito) dias[x.date] = 1;
+    });
+    return Object.keys(dias).length;
+  }
   function natalCardHtml(s) {
     var h = todayISO();
     if (h < NATAL.ini || h > "2026-12-25" || state.atendimento) return "";
@@ -14392,7 +14405,7 @@ function startApp() {
     var faltam = Math.round((new Date(NATAL.fim + "T12:00:00") - new Date(h + "T12:00:00")) / 864e5) + 1;
     // Cada bolinha tem a sua cor (vermelho, dourado, verde, azul, roxo, rosa); apagada fica só o contorno da cor.
     var CORES = [["#ff8a95", "#d62839", "#9c1726"], ["#ffe38a", "#efb100", "#a87b00"], ["#8ee3b3", "#12a05c", "#0b5530"], ["#9cc4ff", "#2e6bff", "#1840a8"], ["#d3a8ff", "#8b3dff", "#5a1fb0"], ["#ffb3e0", "#e83e9b", "#a3216a"]];
-    var bolas = ""; for (var i = 0; i < NATAL.meta; i++) { var c = CORES[i % CORES.length]; bolas += '<i class="' + (i < n ? "on" : "") + '" style="--c1:' + c[0] + ';--c2:' + c[1] + ';--c3:' + c[2] + '"></i>'; }
+    var bolas = ""; for (var i = 0; i < NATAL.meta; i++) { var c = CORES[i % CORES.length]; bolas += '<i class="' + (i < n ? "on" : "") + '" style="--i:' + i + ';--c1:' + c[0] + ';--c2:' + c[1] + ';--c3:' + c[2] + '"></i>'; }
     var txt = feito ? "Você completou o desafio! O selo 🎄 Natal 2026 já está no seu Perfil." :
       (h > NATAL.fim ? "O desafio terminou. Feliz Natal! 🎄" : (NATAL.meta - n) + (NATAL.meta - n === 1 ? " treino" : " treinos") + " para o selo · " + (faltam <= 1 ? "último dia!" : "faltam " + faltam + " dias para o Natal"));
     if (feito && h <= "2026-12-25") { try { if (!localStorage.getItem("natal26ok:" + state.slug)) { localStorage.setItem("natal26ok:" + state.slug, "1"); setTimeout(function () { saConfete(); xpVibra("success"); }, 600); } } catch (e) {} }

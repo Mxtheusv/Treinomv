@@ -554,6 +554,24 @@
   /* X de fechar em toda janela (colocado sozinho pelo observador de janelas) */
   .ov-x { position: sticky; top: 6px; float: right; z-index: 5; width: 36px; height: 36px; margin: -4px -4px 0 10px; border-radius: 50%; border: 0; background: rgba(127,127,127,.22); color: inherit; font-size: 20px; line-height: 36px; text-align: center; cursor: pointer; padding: 0; }
   .ov-x:active { transform: scale(.92); }
+  .dz-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .dz-sub { font-size: 12px; color: var(--sa-text-muted); font-weight: 600; }
+  .dz-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 10px 0 8px; }
+  .dz-kpis div { background: var(--sa-panel-2); border: 1px solid var(--sa-border-soft); border-radius: 12px; padding: 8px 10px; display: flex; flex-direction: column; }
+  .dz-kpis b { font: 800 italic 26px/1 "Barlow Condensed", "Saira Condensed", sans-serif; color: var(--sa-text); }
+  .dz-kpis span { font-size: 11px; line-height: 1.2; color: var(--sa-text-muted); margin-top: 2px; }
+  .dz-lista { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+  .dz-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: transparent; border: 1px solid var(--sa-border-soft); border-radius: 12px; padding: 7px 10px; color: var(--sa-text); cursor: pointer; font: inherit; }
+  .dz-row .sa-avatar { width: 30px; height: 30px; font-size: 12px; flex: none; }
+  .dz-meio { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+  .dz-nome { min-width: 0; font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .dz-bolas { display: grid; grid-template-columns: repeat(12, 7px); gap: 2px; flex: none; }
+  .dz-bolas i { width: 7px; height: 7px; border-radius: 50%; background: var(--sa-border-soft); }
+  .dz-n { flex: none; min-width: 52px; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--sa-text-muted); }
+  .dz-n.ok { color: #12a05c; }
+  .dz-mais { margin-top: 8px; font-size: 13px; }
+  .dz-mais summary { cursor: pointer; font-weight: 700; color: var(--sa-accent-text); }
+  .dz-vazio { font-size: 13px; color: var(--sa-text-muted); margin: 6px 0 0; }
   .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; }
   .scroll-hint { display: none; margin-top: 6px; }
 
@@ -7946,6 +7964,7 @@ function startApp() {
       trKpiHtml("semacesso", semAcessoCount, "Nunca entraram", "var(--sa-purple)") +
       '</div>' +
       lojaPainelHtml() +
+      desafioPainelHtml() +
       reavPainelHtml() +
       fimTreinoPainelHtml() +
       quadroAlertasHtml +
@@ -10888,6 +10907,34 @@ function startApp() {
   // ---------- Reavaliações (fim do tempo do plano) no painel do personal ----------
   // Respostas ainda não vistas aparecem inteiras, com o que mais importa em destaque (nota, dor, o que quer
   // melhorar). "Aguardando" lista quem já tem a reavaliação liberada e ainda não respondeu.
+  // Desafio em andamento (hoje: Natal) visto pelo personal: quem já está em quanto, quem completou e quem
+  // ainda não começou. Some sozinho quando não há desafio ativo.
+  function desafioPainelHtml() {
+    var h = todayISO();
+    if (h < NATAL.ini || h > "2026-12-25") return "";
+    var studs = state.data.students || {}, lista = [];
+    Object.keys(studs).forEach(function (slug) { var st = studs[slug]; if (st) lista.push({ slug: slug, s: st, n: Math.min(NATAL.meta, natalDias(st)) }); });
+    if (!lista.length) return "";
+    lista.sort(function (a, b) { return b.n - a.n || String(a.s.nome || a.slug).localeCompare(String(b.s.nome || b.slug)); });
+    var feitos = lista.filter(function (x) { return x.n >= NATAL.meta; }).length;
+    var andando = lista.filter(function (x) { return x.n > 0 && x.n < NATAL.meta; }).length;
+    var zero = lista.length - feitos - andando;
+    var faltam = Math.round((new Date(NATAL.fim + "T12:00:00") - new Date(h + "T12:00:00")) / 864e5) + 1;
+    var CORES = ["#d62839", "#efb100", "#12a05c", "#2e6bff", "#8b3dff", "#e83e9b"];
+    var linha = function (x) {
+      var bolas = ""; for (var i = 0; i < NATAL.meta; i++) bolas += '<i' + (i < x.n ? ' style="background:' + CORES[i % CORES.length] + '"' : '') + '></i>';
+      return '<button type="button" class="dz-row" data-open="' + escapeAttr(x.slug) + '"><span class="sa-avatar" style="background:hsl(' + avatarHue(x.slug) + ',65%,45%)">' + escapeHtml(initialsOf(x.s.nome)) + '</span>' +
+        '<span class="dz-meio"><span class="dz-nome">' + escapeHtml(x.s.nome || x.slug) + '</span><span class="dz-bolas">' + bolas + '</span></span>' +
+        '<b class="dz-n' + (x.n >= NATAL.meta ? " ok" : "") + '">' + (x.n >= NATAL.meta ? "🎄 12/12" : x.n + "/12") + '</b></button>';
+    };
+    var top = lista.filter(function (x) { return x.n > 0; });
+    return '<div class="sa-card dz-card"><div class="sa-card-inner">' +
+      '<div class="dz-head"><span class="sa-mood-label">🎄 DESAFIO DE NATAL · ALUNOS</span><span class="dz-sub">' + (h > NATAL.fim ? "encerrado" : "faltam " + faltam + (faltam === 1 ? " dia" : " dias")) + '</span></div>' +
+      '<div class="dz-kpis"><div><b>' + feitos + '</b><span>completaram</span></div><div><b>' + andando + '</b><span>em andamento</span></div><div><b>' + zero + '</b><span>ainda em 0</span></div></div>' +
+      (top.length ? '<div class="dz-lista">' + top.slice(0, 5).map(linha).join("") + '</div>' : '<p class="dz-vazio">Ninguém pontuou ainda.</p>') +
+      '<details class="dz-mais"><summary>Ver todos (' + lista.length + ')</summary><div class="dz-lista">' + lista.map(linha).join("") + '</div></details>' +
+      '</div></div>';
+  }
   function reavPainelHtml() {
     var studs = state.data.students || {}, novas = [], aguardando = [];
     Object.keys(studs).forEach(function (slug) {

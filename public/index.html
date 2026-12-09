@@ -704,10 +704,14 @@
   .natal-n { font: 800 italic 22px/1 "Barlow Condensed", "Saira Condensed", sans-serif; color: var(--sa-text-muted); } .natal-n b { color: #d62839; font-size: 30px; }
   .natal-card.ok .natal-n b { color: #12814b; }
   .natal-bolas { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 5px; margin: 10px 0 8px; }
-  .natal-bolas i { aspect-ratio: 1; border-radius: 50%; background: var(--sa-border-soft); position: relative; }
-  .natal-bolas i.on { background: radial-gradient(circle at 35% 30%, #ff8a95, #d62839 60%, #9c1726); }
-  .natal-bolas i:nth-child(3n).on { background: radial-gradient(circle at 35% 30%, #ffe38a, #efb100 60%, #a87b00); }
-  .natal-bolas i:nth-child(4n).on { background: radial-gradient(circle at 35% 30%, #8ee3b3, #12814b 60%, #0b5530); }
+  .natal-bolas { padding-top: 5px; }
+  .natal-bolas i { aspect-ratio: 1; border-radius: 50%; position: relative; border: 2px dashed var(--c2); opacity: .35; }
+  .natal-bolas i::before { content: ""; position: absolute; left: 50%; top: -6px; width: 34%; height: 5px; margin-left: -17%; border-radius: 2px 2px 1px 1px; background: #c9a227; opacity: 0; }
+  .natal-bolas i.on { border: 0; opacity: 1; background: radial-gradient(circle at 34% 30%, #fff 0 9%, var(--c1) 14%, var(--c2) 58%, var(--c3)); box-shadow: 0 2px 6px color-mix(in srgb, var(--c2) 45%, transparent); animation: natalBrilho 2.6s ease-in-out infinite; }
+  .natal-bolas i.on::before { opacity: 1; }
+  .natal-bolas i.on:nth-child(2n) { animation-delay: .9s; } .natal-bolas i.on:nth-child(3n) { animation-delay: 1.7s; }
+  @keyframes natalBrilho { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.18); } }
+  @media (prefers-reduced-motion: reduce) { .natal-bolas i.on { animation: none; } }
   .natal-txt { font-size: 14px; color: var(--sa-text); }
   .nv-selos { display: inline-flex; flex-wrap: wrap; gap: 3px; margin-left: 4px; vertical-align: 1px; }
   .nv-selos i { font-style: normal; font-size: 10.5px; font-weight: 800; line-height: 1; padding: 3px 5px; border-radius: 6px; background: #fff4d6; color: #6b4800; border: 1px solid rgba(239,177,0,.5); white-space: nowrap; }
@@ -14386,7 +14390,9 @@ function startApp() {
     if (h < NATAL.ini || h > "2026-12-25" || state.atendimento) return "";
     var n = natalDias(s), feito = n >= NATAL.meta;
     var faltam = Math.round((new Date(NATAL.fim + "T12:00:00") - new Date(h + "T12:00:00")) / 864e5) + 1;
-    var bolas = ""; for (var i = 0; i < NATAL.meta; i++) bolas += '<i class="' + (i < n ? "on" : "") + '"></i>';
+    // Cada bolinha tem a sua cor (vermelho, dourado, verde, azul, roxo, rosa); apagada fica só o contorno da cor.
+    var CORES = [["#ff8a95", "#d62839", "#9c1726"], ["#ffe38a", "#efb100", "#a87b00"], ["#8ee3b3", "#12a05c", "#0b5530"], ["#9cc4ff", "#2e6bff", "#1840a8"], ["#d3a8ff", "#8b3dff", "#5a1fb0"], ["#ffb3e0", "#e83e9b", "#a3216a"]];
+    var bolas = ""; for (var i = 0; i < NATAL.meta; i++) { var c = CORES[i % CORES.length]; bolas += '<i class="' + (i < n ? "on" : "") + '" style="--c1:' + c[0] + ';--c2:' + c[1] + ';--c3:' + c[2] + '"></i>'; }
     var txt = feito ? "Você completou o desafio! O selo 🎄 Natal 2026 já está no seu Perfil." :
       (h > NATAL.fim ? "O desafio terminou. Feliz Natal! 🎄" : (NATAL.meta - n) + (NATAL.meta - n === 1 ? " treino" : " treinos") + " para o selo · " + (faltam <= 1 ? "último dia!" : "faltam " + faltam + " dias para o Natal"));
     if (feito && h <= "2026-12-25") { try { if (!localStorage.getItem("natal26ok:" + state.slug)) { localStorage.setItem("natal26ok:" + state.slug, "1"); setTimeout(function () { saConfete(); xpVibra("success"); }, 600); } } catch (e) {} }

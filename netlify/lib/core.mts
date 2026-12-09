@@ -1186,7 +1186,7 @@ export function xpSelosDe(rec: any, now: number): string[] {
   { // Natal: 1 por dia com treino do plano concluído (mesma regra do card no app: vale sem série marcada se durou 10 min+)
     const diasNatal = new Set<string>();
     for (const x of Array.isArray(rec?.sessoes) ? rec.sessoes : []) {
-      if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || x.date < "2026-12-02" || x.date > "2026-12-24") continue;
+      if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || x.date < "2026-12-01" || x.date > "2026-12-24") continue;
       if ((Number(x.seriesLogadas) || 0) > 0 || (Array.isArray(x.cargasLog) && x.cargasLog.length) || (Array.isArray(x.seriesPorEx) && x.seriesPorEx.length) || (Number(x.duracaoSeg) || 0) >= 600) diasNatal.add(x.date);
     }
     if (diasNatal.size >= 12) out.push("🎄");

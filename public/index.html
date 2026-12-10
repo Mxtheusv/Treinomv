@@ -3513,7 +3513,7 @@ function startApp() {
     {
       versao: 29,
       titulo: "🎄 Desafio de Natal",
-      texto: "Treine 12 dias até 24 de dezembro e ganhe o selo Natal 2026 no seu Perfil. Cada treino do plano conta 1 dia (um por dia). Acompanhe as bolinhas da árvore na tela Hoje. Bora fechar o ano forte!"
+      texto: "Treine 12 dias até 24 de dezembro e ganhe o selo Natal 2026 no seu Perfil. Cada dia de treino conta 1 bolinha (um por dia). Acompanhe as bolinhas da árvore na tela Hoje. Bora fechar o ano forte!"
     },
     {
       versao: 28,
@@ -14432,21 +14432,23 @@ function startApp() {
   }
   // ---------- Histórico ----------
   // ---------- Natal 2026 ----------
-  // Gorro na logo de 1º/12 a 6/1. Desafio de Natal: 12 dias de treino do plano entre 1º/12 e 24/12
-  // (1 por dia com treino do plano concluído; ver natalDias) dá o selo 🎄 Natal 2026. Some sozinho depois.
+  // Gorro na logo de 1º/12 a 6/1. Desafio de Natal: 12 dias com check-in ou treino entre 1º/12 e 24/12
+  // (1 por dia com check-in ou treino concluído; ver natalDias) dá o selo 🎄 Natal 2026. Some sozinho depois.
   var NATAL = { ini: "2026-12-01", fim: "2026-12-24", meta: 12 };
   function natalAtivo() { var h = todayISO(); return h >= "2026-12-01" && h <= "2027-01-06"; }
   // Conta 1 por dia com treino do plano concluído. Mais tolerante que o XP: vale também o treino concluído sem
   // série marcada, se durou pelo menos 10 min (muita aluna treina e só aperta "Concluir").
+  // Dia que conta no desafio: qualquer check-in no período (o do aluno, o que o personal força, o automático de
+  // treino esquecido aberto, atividade do relógio) ou qualquer treino do plano concluído. Um por dia.
   function natalDias(s) {
     var dias = {};
+    (s && s.checkins || []).forEach(function (d) { if (typeof d === "string" && d >= NATAL.ini && d <= NATAL.fim) dias[d] = 1; });
     (s && s.sessoes || []).forEach(function (x) {
-      if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || x.date < NATAL.ini || x.date > NATAL.fim) return;
-      var feito = (Number(x.seriesLogadas) || 0) > 0 || (x.cargasLog || []).length || (x.seriesPorEx || []).length || (Number(x.duracaoSeg) || 0) >= 600;
-      if (feito) dias[x.date] = 1;
+      if (x && (x.kind === "treino" || x.kind === "comp") && x.date && x.date >= NATAL.ini && x.date <= NATAL.fim) dias[x.date] = 1;
     });
     return Object.keys(dias).length;
   }
+
   function natalCardHtml(s) {
     var h = todayISO();
     if (h < NATAL.ini || h > "2026-12-25" || state.atendimento) return "";

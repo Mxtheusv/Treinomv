@@ -1183,11 +1183,11 @@ export function xpSelosDe(rec: any, now: number): string[] {
   if (recorde) out.push("💪");
   const desde = Number(rec?.criadoEm) || Number(ses[0]?.ts) || now;
   if (now - desde >= 182 * 864e5) out.push("6m");
-  { // Natal: 1 por dia com treino do plano concluído (mesma regra do card no app: vale sem série marcada se durou 10 min+)
+  { // Natal: 1 por dia com check-in (qualquer origem) ou treino do plano concluído — mesma regra do card no app
     const diasNatal = new Set<string>();
+    for (const d of Array.isArray(rec?.checkins) ? rec.checkins : []) if (typeof d === "string" && d >= "2026-12-01" && d <= "2026-12-24") diasNatal.add(d);
     for (const x of Array.isArray(rec?.sessoes) ? rec.sessoes : []) {
-      if (!x || !(x.kind === "treino" || x.kind === "comp") || !x.date || x.date < "2026-12-01" || x.date > "2026-12-24") continue;
-      if ((Number(x.seriesLogadas) || 0) > 0 || (Array.isArray(x.cargasLog) && x.cargasLog.length) || (Array.isArray(x.seriesPorEx) && x.seriesPorEx.length) || (Number(x.duracaoSeg) || 0) >= 600) diasNatal.add(x.date);
+      if (x && (x.kind === "treino" || x.kind === "comp") && x.date && x.date >= "2026-12-01" && x.date <= "2026-12-24") diasNatal.add(x.date);
     }
     if (diasNatal.size >= 12) out.push("🎄");
   }

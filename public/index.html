@@ -4462,6 +4462,60 @@ function startApp() {
           { t: "FORÇA", ex: [["POSTERIOR DE COXA TERRA BARRA", 4, "4", "2min30", "Mesma posição inicial do power clean."], ["POTÊNCIA POWER CLEAN", 4, "2", "2min", "Só depois de dominar o hang power clean."]] },
           { t: "CORE", ex: [["ABDÔMEN CORE ANTI-FLEXÃO PRANCHA LATERAL COMPLETA", 3, "30s", "30s", "Cada lado."]] }
         ] }
+      ] },
+    { nome: "Hipertrofia — ABCDE Tempo Curto (Variação 1)", nivel: "Intermediário", freq: "5x/semana (A, B, C, D, E)",
+      desc: "Treinos de 35 a 45 min com bi-sets para render mais no tempo. Cardio intervalado já pronto no fim de cada um.",
+      dias: [
+        { nome: "TREINO A — PEITO E TRÍCEPS", blocos: [
+          { t: "PEITO", ex: [["PEITO SUPINO BARRA", 4, "8-10", "2min"], ["PEITO SUPINO INCLINADO MÁQUINA", 3, "10-12", "90s"], ["PEITO CRUCIFIXO MÁQUINA PECK DECK", 3, "12-15", "60s"]] },
+          { t: "TRÍCEPS (BI-SET)", chain: true, ex: [["TRÍCEPS ROSCA CORDA POLIA", 3, "12-15", "60s"], ["TRÍCEPS TESTA HALTERES", 3, "10-12", "60s"]] }
+        ], aero: [{ tipo: "Esteira", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO B — COSTAS E BÍCEPS", blocos: [
+          { t: "COSTAS", ex: [["COSTAS PUXADA BARRA PEGADA ABERTA", 4, "8-10", "90s"], ["COSTAS REMADA BAIXA COM BARRA", 3, "10-12", "90s"]] },
+          { t: "BÍCEPS (BI-SET)", chain: true, ex: [["BÍCEPS ROSCA HALTERES", 3, "10-12", "60s"], ["COSTAS REMADA BAIXA COM BARRA", 3, "12", "60s"]] }
+        ], aero: [{ tipo: "Esteira", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO C — PERNA (QUADRÍCEPS E GLÚTEO)", blocos: [
+          { t: "QUADRÍCEPS", ex: [["COXA AGACHAMENTO BARRA", 4, "8-10", "2min"], ["COXA LEG PRESS INCLINADO", 3, "10-12", "90s"]] },
+          { t: "ISOLAMENTO (BI-SET)", chain: true, ex: [["COXA CADEIRA EXTENSORA MÁQUINA", 3, "12-15", "60s"], ["GLÚTEO MÁQUINA ABDUTORA", 3, "15", "60s"]] },
+          { t: "PANTURRILHA", ex: [["PANTURRILHA EM PÉ MÁQUINA", 4, "15-20", "45s"]] }
+        ], aero: [{ tipo: "Bike", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO D — OMBRO E ABDÔMEN", blocos: [
+          { t: "OMBRO", ex: [["OMBRO DESENVOLVIMENTO HALTERES SENTADO", 4, "8-10", "90s"] ] },
+          { t: "OMBRO (BI-SET)", chain: true, ex: [["OMBRO ELEVAÇÃO LATERAL COM HALTER", 3, "12-15", "60s"], ["COSTAS CRUCIFIXO INVERSO HALTERES", 3, "15", "60s"]] },
+          { t: "ABDÔMEN", ex: [["ABDÔMEN CORE PRANCHA", 3, "40s", "45s"], ["ABDÔMEN CORE PRANCHA TOCA OMBRO", 3, "15", "45s"]] }
+        ], aero: [{ tipo: "Esteira", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO E — PERNA (POSTERIOR E GLÚTEO)", blocos: [
+          { t: "POSTERIOR", ex: [["POSTERIOR DE COXA STIFF BARRA", 4, "8-10", "2min"], ["POSTERIOR DE COXA CADEIRA FLEXORA", 3, "10-12", "90s"]] },
+          { t: "GLÚTEO (BI-SET)", chain: true, ex: [["GLÚTEO ELEVAÇÃO PÉLVICA BARRA HIP THRUST", 3, "10-12", "90s"], ["COXA CADEIRA ADUTORA MÁQUINA", 3, "15", "60s"]] },
+          { t: "PANTURRILHA", ex: [["PANTURRILHA SENTADO MÁQUINA", 4, "15-20", "45s"]] }
+        ], aero: [{ tipo: "Bike", texto: "Se o dia estiver pesado, troque por 12 min contínuo leve" }] }
+      ] },
+    { nome: "Hipertrofia — ABCDE Tempo Curto (Variação 2)", nivel: "Intermediário", freq: "5x/semana (A, B, C, D, E)",
+      desc: "Mesma divisão da Variação 1, trocando os exercícios principais. Use um ciclo de cada vez (2 a 4 semanas) para manter o estímulo sem travar.",
+      dias: [
+        { nome: "TREINO A — PEITO E TRÍCEPS", blocos: [
+          { t: "PEITO", ex: [["PEITO SUPINO HALTERES", 4, "10-12", "90s"], ["PEITO SUPINO INCLINADO BARRA", 3, "8-10", "2min"]] },
+          { t: "TRÍCEPS (BI-SET)", chain: true, ex: [["TRÍCEPS TESTA CORDA POLIA", 3, "12", "60s"], ["TRÍCEPS ROSCA FRANCÊS BARRA POLIA", 3, "12", "60s"]] }
+        ], aero: [{ tipo: "Bike", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO B — COSTAS E BÍCEPS", blocos: [
+          { t: "COSTAS", ex: [["COSTAS REMADA ABERTA BARRA", 4, "8", "2min"], ["COSTAS REMADA SERROTE HALTER", 3, "10", "75s", "10 por lado."]] },
+          { t: "BÍCEPS (BI-SET)", chain: true, ex: [["BÍCEPS ROSCA BARRA W", 3, "10", "60s"], ["BÍCEPS ROSCA MARTELO HALTERES", 3, "12", "60s"]] }
+        ], aero: [{ tipo: "Bike", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO C — PERNA (QUADRÍCEPS E GLÚTEO)", blocos: [
+          { t: "QUADRÍCEPS", ex: [["COXA AGACHAMENTO HACK", 4, "10-12", "2min"], ["COXA AFUNDO BÚLGARO HALTERES", 3, "10 por perna", "90s"]] },
+          { t: "ISOLAMENTO (BI-SET)", chain: true, ex: [["COXA LEG PRESS HORIZONTAL", 3, "12-15", "90s"], ["GLÚTEO ELEVAÇÃO PESO CORPORAL PONTE", 3, "20", "45s"]] },
+          { t: "PANTURRILHA", ex: [["PANTURRILHA EM PÉ MÁQUINA", 4, "15-20", "45s"]] }
+        ], aero: [{ tipo: "Esteira", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO D — OMBRO E ABDÔMEN", blocos: [
+          { t: "OMBRO", ex: [["OMBRO DESENVOLVIMENTO MÁQUINA", 4, "10", "90s"]] },
+          { t: "OMBRO (BI-SET)", chain: true, ex: [["OMBRO ELEVAÇÃO LATERAL COM HALTER", 3, "12-15", "60s"], ["OMBRO DESENVOLVIMENTO HALTERES FECHADO", 3, "10", "75s"]] },
+          { t: "ABDÔMEN", ex: [["ABDÔMEN CORE SUPRA", 3, "15-20", "45s"], ["ABDÔMEN CORE CANIVETE ALTERNADO", 3, "12", "45s"]] }
+        ], aero: [{ tipo: "Bike", texto: "12 min intervalado: 1 min forte e 1 min leve (6x)" }] },
+        { nome: "TREINO E — PERNA (POSTERIOR E GLÚTEO)", blocos: [
+          { t: "POSTERIOR", ex: [["POSTERIOR DE COXA TERRA BARRA", 4, "8", "2min"], ["POSTERIOR DE COXA FLEXÃO MÁQUINA MESA", 3, "12", "60s"]] },
+          { t: "GLÚTEO (BI-SET)", chain: true, ex: [["GLÚTEO MÁQUINA ABDUTORA", 3, "15", "45s"], ["COXA CADEIRA ADUTORA MÁQUINA", 3, "15", "60s"]] },
+          { t: "PANTURRILHA", ex: [["PANTURRILHA SENTADO MÁQUINA", 4, "15-20", "45s"]] }
+        ], aero: [{ tipo: "Esteira", texto: "Se o dia estiver pesado, troque por 12 min contínuo leve" }] }
       ] }
   ];
   window.__modelosInfo = function () {

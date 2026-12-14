@@ -2379,6 +2379,7 @@
   .tec-cuidado { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.35); font-size: 13.5px; line-height: 1.45; }
   .tr-badge-pres { background: rgba(var(--sa-teal-rgb),.14); color: var(--sa-teal); font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .3px; }
   .tr-badge-online { background: rgba(46,107,255,.16); color: #7fa6ff; font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .06em; }
+  .tr-badge-deload { background: rgba(255,194,71,.16); color: #ffc247; font-size: 9.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .06em; }
   .cm-foto, .trp-foto img { cursor: zoom-in; }
   .lg-ov { position: fixed; inset: 0; z-index: 10001; background: rgba(4,7,14,.82); display: flex; align-items: center; justify-content: center; padding: 16px; overflow-y: auto; }
   .lg-sheet { width: 100%; max-width: 380px; background: var(--sa-x-d2-111a30); color: var(--sa-x-wf-fff); border: 1px solid var(--sa-x-b1-27345a); border-radius: 16px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; text-align: left; font-family: "Barlow", system-ui, sans-serif; }
@@ -3950,7 +3951,7 @@ function startApp() {
     // an athlete-specific block, and not everyone the trainer takes on is
     // an athlete. The trainer turns it on per-student with "+ Velocidade"
     // when it's actually relevant.
-    var plan = { id: uid("p"), label: "Plano 1", createdAt: Date.now(), archived: false, microciclo: "Microciclo 1", startDate: null, endDate: null, treinos: copy.treinos, complementar: copy.complementar, complementarHidden: true, rotationIdx: 0 };
+    var plan = { id: uid("p"), label: "Plano 1", createdAt: Date.now(), archived: false, microciclo: "Microciclo 1", startDate: null, endDate: null, treinos: copy.treinos, complementar: copy.complementar, complementarHidden: true, rotationIdx: 0, templateId: src ? src.id : null, templateNome: src ? src.nome : null };
     // Aluno novo nunca usou as funções antigas: começa com as novidades já "vistas" (só aparecem as futuras).
     var ultimaNovidade = SA_NOVIDADES.reduce(function (m, n) { return Math.max(m, n.versao); }, 0);
     return { nome: nome, plans: [plan], activePlanId: plan.id, checkins: [], feedback: [], notas: "", sessoes: [], humor: {}, sessaoEmAndamento: null, criadoEm: Date.now(), primeiroAcessoEm: null, novidadesVistas: ultimaNovidade };
@@ -7734,7 +7735,8 @@ function startApp() {
         var newPlan = {
           id: uid("p"), label: "Plano " + (s.plans.length + 1), createdAt: Date.now(), archived: false,
           microciclo: current ? current.microciclo : "Microciclo 1", startDate: null, endDate: null,
-          treinos: copy.treinos, complementar: copy.complementar, complementarHidden: tpl.complementarHidden !== false
+          treinos: copy.treinos, complementar: copy.complementar, complementarHidden: tpl.complementarHidden !== false,
+          templateId: tpl.id, templateNome: tpl.nome
         };
         s.plans.push(newPlan);
         s.activePlanId = newPlan.id;
@@ -7969,6 +7971,9 @@ function startApp() {
       var statusKey = trStatusKey(s);
       var lastCheckin = s.checkins.length ? formatDateBR(s.checkins[s.checkins.length - 1]) : null;
       var aberto = !!(state.rosterResumo && state.rosterResumo[slug]);
+      var semSemDeload = trSemanasSemDeload(s);
+      var deloadDue = semSemDeload >= TR_DELOAD_LIMIAR_SEMANAS;
+      var variacaoIrma = deloadDue && plan ? trVariacaoSibling(plan.templateNome) : null;
       return '<div class="tr-roster-row status-' + statusKey + '" data-slug="' + escapeAttr(slug) + '" data-name="' + escapeAttr((s.nome || "").toLowerCase()) + '" data-status="' + statusKey + '" data-semana="' + (trTreinouRecente(s, 7) ? "1" : "0") + '" data-pres="' + (s.presencial ? "1" : "0") + '" data-online="' + (s.online ? "1" : "0") + '">' +
         '<div class="tr-rr-top">' + (state.rosterSelAtiva ? '<label class="tr-sel-box" title="Selecionar aluno"><input type="checkbox" data-sel="' + escapeAttr(slug) + '"' + (state.rosterSel && state.rosterSel[slug] ? " checked" : "") + '></label>' : '') +
         nvAv((feedFotoOk(s.fotoUrl) ? '<span class="sa-avatar img" style="background:#1b2540 url(' + s.fotoUrl + ') center/cover no-repeat"></span>' : '<span class="sa-avatar" style="background:hsl(' + avatarHue(slug) + ',65%,45%)">' + escapeHtml(initialsOf(s.nome)) + '</span>'), xpCalc(s).nivel) +
@@ -7978,6 +7983,7 @@ function startApp() {
         (expired ? '<span class="tr-badge-expired">plano expirado</span>' : '') +
         (s.presencial ? '<span class="tr-badge-pres">presencial</span>' : '') +
         (s.online ? '<span class="tr-badge-online">online</span>' : '') +
+        (deloadDue ? '<span class="tr-badge-deload" title="Treinando pesado há ' + semSemDeload + ' semanas seguidas sem deload">💤 sem deload há ' + semSemDeload + ' sem</span>' : '') +
         '</div>' +
         '<div class="tr-roster-meta">' + escapeHtml((plan && plan.microciclo) || "") + ' · código ' + escapeHtml(codigoDoAluno(slug)) + '</div>' +
         '</div>' + trSemanasHtml(s) + '</div>' +
@@ -7999,6 +8005,8 @@ function startApp() {
           '<button type="button" data-volta="' + escapeAttr(slug) + '">🎁 Chamar de volta (raspadinha)</button>' +
           '<button type="button" data-copy="' + escapeAttr(slug) + '">📋 Copiar convite</button>' +
           '<button type="button" data-metas-de="' + escapeAttr(slug) + '">🎯 Metas do aluno</button>' +
+          (deloadDue ? '<button type="button" data-deload-ok="' + escapeAttr(slug) + '">✅ Dei a semana leve (zerar contagem)</button>' : '') +
+          (variacaoIrma ? '<button type="button" data-deload-variacao="' + escapeAttr(slug) + '" data-tpl="' + escapeAttr(variacaoIrma.id) + '">🔁 Trocar pra "' + escapeHtml(variacaoIrma.nome) + '"</button>' : '') +
           '<button type="button" data-presencial="' + escapeAttr(slug) + '">' + (s.presencial ? '🏋️ Tirar de presencial' : '🏋️ Marcar como presencial') + '</button>' +
           '<button type="button" data-online="' + escapeAttr(slug) + '">' + (s.online ? '🌐 Tirar de online' : '🌐 Marcar como online') + '</button>' +
           '<a href="' + escapeAttr(whatsappUrlFor(slug)) + '" target="_blank" rel="noopener">📲 WhatsApp com o convite</a>' +
@@ -8274,6 +8282,27 @@ function startApp() {
         current.codigoReset = Date.now();
         state.rosterOpenMenu = null;
         persistThen(function () { showToast("Novo código: " + codigoDoAluno(sl) + " — mande o convite de novo"); renderRoster(); });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-deload-ok]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var sl = btn.getAttribute("data-deload-ok"), st = state.data.students[sl];
+        if (!st) return;
+        st.ultimoDeload = todayISO();
+        state.rosterOpenMenu = null;
+        persistThen(function () { showToast("Semana leve registrada — a contagem zera a partir de hoje"); renderRoster(); });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-deload-variacao]"), function (btn) {
+      btn.addEventListener("click", function () {
+        var sl = btn.getAttribute("data-deload-variacao"), tid = btn.getAttribute("data-tpl");
+        var st = state.data.students[sl];
+        var tpl = (state.data.templates || []).filter(function (t) { return t.id === tid; })[0];
+        if (!st || !tpl) return;
+        trAplicarTemplateEm(sl, tpl);
+        st.ultimoDeload = todayISO();
+        state.rosterOpenMenu = null;
+        persistThen(function () { showToast('Treino trocado para "' + tpl.nome + '" — cargas em branco pro aluno preencher'); renderRoster(); });
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-presencial]"), function (btn) {
@@ -8572,6 +8601,71 @@ function startApp() {
     var cutoff = Date.now() - dias * 86400000;
     if ((s.checkins || []).some(function (iso) { return new Date(iso + "T00:00:00").getTime() >= cutoff; })) return true;
     return (s.sessoes || []).some(function (ses) { return (ses.ts || 0) >= cutoff; });
+  }
+
+  // Quantas semanas seguidas (de 7 em 7 dias, contando de hoje pra trás) o aluno treinou pelo
+  // menos 1 vez (check-in ou treino/comp concluído), sem parar uma semana sequer e sem o personal
+  // ter marcado uma semana leve (s.ultimoDeload). Usada pra sugerir deload a cada 5-6 semanas —
+  // ver trDeloadBadgeHtml/trAplicarDeload.
+  var TR_DELOAD_LIMIAR_SEMANAS = 5;
+  function trSemanasSemDeload(s) {
+    var limite = s && s.ultimoDeload ? new Date(s.ultimoDeload + "T00:00:00") : null;
+    var datas = [];
+    (s && s.checkins || []).forEach(function (d) { if (typeof d === "string") datas.push(d); });
+    (s && s.sessoes || []).forEach(function (x) { if (x && (x.kind === "treino" || x.kind === "comp") && x.date) datas.push(x.date); });
+    if (!datas.length) return 0;
+    var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    var streak = 0;
+    for (var w = 0; w < 26; w++) {
+      var fim = new Date(hoje); fim.setDate(fim.getDate() - w * 7);
+      var ini = new Date(fim); ini.setDate(ini.getDate() - 6);
+      if (limite && ini <= limite) break;
+      var iniStr = todayISOde(ini), fimStr = todayISOde(fim);
+      var temAtividade = datas.some(function (d) { return d >= iniStr && d <= fimStr; });
+      if (!temAtividade) break;
+      streak++;
+    }
+    return streak;
+  }
+  function todayISOde(d) {
+    var mm = String(d.getMonth() + 1); if (mm.length < 2) mm = "0" + mm;
+    var dd = String(d.getDate()); if (dd.length < 2) dd = "0" + dd;
+    return d.getFullYear() + "-" + mm + "-" + dd;
+  }
+  function trDeloadDue(s) { return trSemanasSemDeload(s) >= TR_DELOAD_LIMIAR_SEMANAS; }
+  // Pro modelo com "(Variação N)" no nome, acha o irmão (Variação 2 pra quem tá na 1, e vice-versa)
+  // já salvo nos modelos do personal (state.data.templates) -- só sugere trocar se ele já existir ali.
+  function trVariacaoSibling(nomeAtual) {
+    var m = /^(.*\(Variação )([12])(\)\s*)$/.exec(String(nomeAtual || "").trim());
+    if (!m) return null;
+    var outro = m[2] === "1" ? "2" : "1";
+    var nomeIrmao = m[1] + outro + m[3];
+    return (state.data.templates || []).filter(function (t) { return (t.nome || "").trim() === nomeIrmao; })[0] || null;
+  }
+  // Aplica um modelo (já salvo em state.data.templates) a um único aluno, igual ao que
+  // openSendTemplateDialog faz pra vários de uma vez -- usada pela sugestão de deload/variação.
+  function trAplicarTemplateEm(slug, tpl) {
+    var s = migrateStudentPlans(state.data.students[slug]);
+    if (!s || !tpl) return;
+    var current = activePlan(s);
+    if (current) current.archived = true;
+    var copy = JSON.parse(JSON.stringify({ treinos: tpl.treinos, complementar: tpl.complementar }));
+    (copy.treinos || []).forEach(function (tr) {
+      (tr.blocos || []).forEach(function (b) {
+        (b.exercicios || []).forEach(function (ex) { ex.cargas = { s1: "", s2: "", s3: "", s4: "" }; });
+      });
+    });
+    ((copy.complementar || {}).grupos || []).forEach(function (g) {
+      (g.exercicios || []).forEach(function (ex) { ex.carga = ""; });
+    });
+    var newPlan = {
+      id: uid("p"), label: "Plano " + (s.plans.length + 1), createdAt: Date.now(), archived: false,
+      microciclo: current ? current.microciclo : "Microciclo 1", startDate: null, endDate: null,
+      treinos: copy.treinos, complementar: copy.complementar, complementarHidden: tpl.complementarHidden !== false,
+      templateId: tpl.id, templateNome: tpl.nome
+    };
+    s.plans.push(newPlan);
+    s.activePlanId = newPlan.id;
   }
 
   function renderInactiveAlertSection() {

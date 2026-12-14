@@ -1032,6 +1032,9 @@
   .ref-table th { background: var(--blue-tint); color: var(--blue-deep); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
   .ref-table td.rowlabel { font-weight: 700; color: var(--ink-soft); white-space: nowrap; }
   .ref-note { font-size: 12.5px; color: var(--ink-soft); font-style: italic; margin-top: 12px; }
+  .tr-ciclo-tabela { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .tr-ciclo-tabela th, .tr-ciclo-tabela td { padding: 7px 8px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08); }
+  .tr-ciclo-tabela th { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
 
   .sub-panel-title { font-size: 17px; font-weight: 600; color: var(--blue-deep); margin: 22px 0 4px; font-family: "Teko", sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
 
@@ -8005,6 +8008,7 @@ function startApp() {
           '<button type="button" data-volta="' + escapeAttr(slug) + '">🎁 Chamar de volta (raspadinha)</button>' +
           '<button type="button" data-copy="' + escapeAttr(slug) + '">📋 Copiar convite</button>' +
           '<button type="button" data-metas-de="' + escapeAttr(slug) + '">🎯 Metas do aluno</button>' +
+          (deloadDue ? '<button type="button" data-ciclo-ideias="' + escapeAttr(slug) + '">💡 Ideias pro próximo ciclo</button>' : '') +
           (deloadDue ? '<button type="button" data-deload-ok="' + escapeAttr(slug) + '">✅ Dei a semana leve (zerar contagem)</button>' : '') +
           (variacaoIrma ? '<button type="button" data-deload-variacao="' + escapeAttr(slug) + '" data-tpl="' + escapeAttr(variacaoIrma.id) + '">🔁 Trocar pra "' + escapeHtml(variacaoIrma.nome) + '"</button>' : '') +
           '<button type="button" data-presencial="' + escapeAttr(slug) + '">' + (s.presencial ? '🏋️ Tirar de presencial' : '🏋️ Marcar como presencial') + '</button>' +
@@ -8282,6 +8286,12 @@ function startApp() {
         current.codigoReset = Date.now();
         state.rosterOpenMenu = null;
         persistThen(function () { showToast("Novo código: " + codigoDoAluno(sl) + " — mande o convite de novo"); renderRoster(); });
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-ciclo-ideias]"), function (btn) {
+      btn.addEventListener("click", function () {
+        state.rosterOpenMenu = null;
+        trCicloIdeiasAbrir(btn.getAttribute("data-ciclo-ideias"));
       });
     });
     Array.prototype.forEach.call(document.querySelectorAll("[data-deload-ok]"), function (btn) {
@@ -8666,6 +8676,54 @@ function startApp() {
     };
     s.plans.push(newPlan);
     s.activePlanId = newPlan.id;
+  }
+
+  // ---------- Ideias de variação pro próximo ciclo (quando o ciclo atual pede deload) ----------
+  // Onda de 5 semanas: volume (séries x reps) e intensidade (RIR alvo + %1RM estimado a partir do
+  // RIR, numa faixa de 6-12 reps) sobem e descem, fechando com deload. É uma referência prática
+  // pro personal aplicar na próxima leva de treinos -- não mexe sozinha nas cargas do aluno.
+  var TR_ONDA_CICLO = [
+    { semana: 1, fase: "Volume", series: 3, repsMin: 10, repsMax: 12, rir: "3", pct: "65–70%" },
+    { semana: 2, fase: "Acúmulo", series: 3, repsMin: 8, repsMax: 10, rir: "2–3", pct: "72–76%" },
+    { semana: 3, fase: "Pico", series: 4, repsMin: 6, repsMax: 8, rir: "1–2", pct: "78–83%" },
+    { semana: 4, fase: "Consolidação", series: 3, repsMin: 10, repsMax: 12, rir: "3", pct: "65–70% (carga maior que a semana 1)" },
+    { semana: 5, fase: "Deload", series: 2, repsMin: 12, repsMax: 15, rir: "4–5", pct: "55–60%" }
+  ];
+  function trCicloVolume(item) { return item.series * ((item.repsMin + item.repsMax) / 2); }
+  function trCicloIdeiasHtml() {
+    var base = trCicloVolume(TR_ONDA_CICLO[0]);
+    var linhas = TR_ONDA_CICLO.map(function (it) {
+      var vol = trCicloVolume(it), rel = Math.round((vol / base) * 100);
+      return '<tr' + (it.fase === "Deload" ? ' style="color:var(--sa-accent)"' : '') + '>' +
+        '<td>Sem ' + it.semana + ' · ' + escapeHtml(it.fase) + '</td>' +
+        '<td>' + it.series + 'x' + it.repsMin + '–' + it.repsMax + '</td>' +
+        '<td>RIR ' + it.rir + '</td>' +
+        '<td>~' + rel + '% do volume</td>' +
+        '<td>~' + it.pct + ' 1RM</td>' +
+        '</tr>';
+    }).join("");
+    return '<p class="ref-note" style="margin-top:0">Onda de 5 semanas pra aplicar na mesma estrutura (ABCDE/Antagonistas), trocando só séries, reps e o RIR alvo a cada semana. Volume = séries × reps, relativo à semana 1. Intensidade (%1RM) é estimada a partir do RIR — uma referência, não um valor medido.</p>' +
+      '<table class="tr-ciclo-tabela"><thead><tr><th>Semana</th><th>Séries x reps</th><th>RIR alvo</th><th>Volume</th><th>Intensidade</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+      '<p class="ref-note" style="margin-top:10px">Na semana 5 (deload), além de menos séries/reps, o alvo de RIR sobe — ou seja, fica mais longe da falha, mesmo com reps parecidas. Depois do deload, volta pra semana 1 com carga um pouco maior que no ciclo anterior.</p>';
+  }
+  function trCicloIdeiasAbrir(slug) {
+    var s = state.data.students[slug];
+    var variacaoIrma = s ? trVariacaoSibling((activePlan(s) || {}).templateNome) : null;
+    document.getElementById("detailModal").innerHTML =
+      '<div class="modal-head"><h2>💡 Ideias pro próximo ciclo' + (s ? ' — ' + escapeHtml(s.nome) : '') + '</h2>' +
+      '<button class="icon-btn" id="detailClose" aria-label="Fechar">✕</button></div>' +
+      '<div class="modal-body">' + trCicloIdeiasHtml() +
+      (variacaoIrma ? '<button type="button" class="cta" id="btnCicloTrocarVariacao" style="margin-top:14px">🔁 Já trocar pra "' + escapeHtml(variacaoIrma.nome) + '" agora</button>' : '') +
+      '</div>';
+    document.getElementById("detailOverlay").hidden = false;
+    document.getElementById("detailClose").addEventListener("click", closeInfo);
+    var btnTroca = document.getElementById("btnCicloTrocarVariacao");
+    if (btnTroca) btnTroca.addEventListener("click", function () {
+      trAplicarTemplateEm(slug, variacaoIrma);
+      state.data.students[slug].ultimoDeload = todayISO();
+      closeInfo();
+      persistThen(function () { showToast('Treino trocado para "' + variacaoIrma.nome + '"'); renderRoster(); });
+    });
   }
 
   function renderInactiveAlertSection() {

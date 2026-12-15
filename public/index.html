@@ -1600,6 +1600,8 @@
 
   .sa-treino-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--sa-border); }
   .sa-treino-head-title { font-size: 20px; }
+  .sa-treino-selo { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid var(--sa-accent); color: var(--sa-accent); font-family: Manrope, sans-serif; font-weight: 800; font-size: 11.5px; margin-left: 10px; vertical-align: middle; background: var(--sa-panel); }
+  .sa-treino-selo.done { border-color: #1e9e5a; color: #1e9e5a; }
   .sa-treino-head-meta { color: var(--sa-text-muted); font-size: 12.5px; margin-top: 3px; }
   .sa-treino-progress-track { height: 4px; background: var(--sa-panel); }
   .sa-treino-progress-fill { height: 100%; background: var(--sa-accent); transition: width var(--mo-base) var(--mo-out); }
@@ -3173,6 +3175,7 @@ function startApp() {
     upsert("CONDICIONAMENTO TRENÓ PUXAR", { grupoMuscular: "Corpo todo", tipoExercicio: "Puxada", equipamento: "Outro", exec: "De frente para o trenó, puxe a corda mão após mão, usando as pernas e o quadril, e não só os braços. Mantenha os pés atrás da linha. Na prova (Open): 50 m, 103 kg homem e 78 kg mulher, com o trenó." });
     upsert("CONDICIONAMENTO BURPEE SALTO HORIZONTAL", { grupoMuscular: "Corpo todo", tipoExercicio: "Salto", equipamento: "Peso corporal", exec: "Desça ao chão com o peito encostando, levante e salte para a frente com os dois pés juntos. Repita até completar a distância. Na prova: 80 m (burpee broad jump)." });
     upsert("CONDICIONAMENTO CAMINHADA DO FAZENDEIRO", { grupoMuscular: "Corpo todo", tipoExercicio: "Outro", equipamento: "Kettlebell", exec: "Um kettlebell em cada mão, braços estendidos, ombros para trás e abdômen firme. Caminhe com passos rápidos sem deixar o tronco balançar. Na prova (Open): 200 m, 2 x 24 kg homem e 2 x 16 kg mulher." });
+    upsert("CONDICIONAMENTO TURKISH GET UP", { grupoMuscular: "Corpo todo", tipoExercicio: "Outro", equipamento: "Kettlebell", exec: "Deitado, kettlebell com o braço estendido acima do ombro e o olhar sempre no peso. Suba em etapas — apoio no cotovelo, depois na mão, ponte de quadril, joelho para trás — até ficar em pé, e desça na ordem inversa, controlado." });
     upsert("COXA AFUNDO ANDANDO SANDBAG", { grupoMuscular: "Coxa (quadríceps)", tipoExercicio: "Avanço/Afundo", equipamento: "Outro", exec: "Sandbag apoiado nos ombros, atrás do pescoço. Dê um passo à frente e desça até o joelho de trás encostar no chão, depois avance com a outra perna. Na prova (Open): 100 m, 20 kg homem e 10 kg mulher." });
     upsert("COXA AGACHAMENTO WALL BALL", { grupoMuscular: "Corpo todo", tipoExercicio: "Agachar", equipamento: "Bolinha", exec: "Bola no peito, agache abaixo da linha do joelho e, na subida, arremesse a bola no alvo da parede. Receba já descendo para o próximo agachamento. Na prova (Open): 100 repetições, bola de 6 kg homem e 4 kg mulher." });
     // Trainer added these 10 straight into the exported acervo list (no
@@ -13560,7 +13563,8 @@ function startApp() {
     var elapsedTxt = mm0 + ":" + (ss0 < 10 ? "0" : "") + ss0;
 
     return '<div class="sa-treino-head">' +
-      '<div><div class="sa-treino-head-title sa-display">' + escapeHtml(String(data.titulo || "").toUpperCase()) + '</div>' +
+      '<div><div class="sa-treino-head-title sa-display">' + escapeHtml(String(data.titulo || "").toUpperCase()) +
+      '<span class="sa-treino-selo" id="saTreinoSelo" title="Séries feitas">' + doneSeries + '/' + totalSeries + '</span></div>' +
       '<div class="sa-treino-head-meta" id="saElapsedLabel" data-started-at="' + sess.startedAt + '" data-progress="' + doneSeries + ' de ' + totalSeries + ' séries">' + doneSeries + ' de ' + totalSeries + ' séries logadas · ' + elapsedTxt + '</div></div>' +
       '<div style="display:flex;flex-direction:column;gap:6px;align-items:stretch">' +
       '<button type="button" class="sa-cta-ghost" id="btnSairTreino">Sair</button>' +
@@ -18078,6 +18082,8 @@ function startApp() {
       var parts = elapsedLabel.textContent.split(" · ");
       elapsedLabel.textContent = newPrefix + (parts.length > 1 ? " · " + parts[parts.length - 1] : "");
     }
+    var selo = document.getElementById("saTreinoSelo");
+    if (selo) { selo.textContent = done + "/" + total; selo.classList.toggle("done", total > 0 && done >= total); }
   }
 
   var saTimerInterval = null;
